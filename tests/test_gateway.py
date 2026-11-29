@@ -3,16 +3,19 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
 from custos_protocol.attestation import verify_record
 from custos_protocol.crypto import b64_to_public_key, public_key_to_b64
 from custos_protocol.envelope import create_envelope, sign_envelope
-from custos_protocol.models import Action, Observation, VerificationTier
+from custos_protocol.models import Action, CustosEnvelope, Observation, VerificationTier
 from custos_protocol.passport import AgentPassport
 from custos_protocol.revocation import SubjectType
 from gateway import server
 from oracle.treasury import UnsupportedTenor
+
+PRINCIPAL_KEY = Ed25519PrivateKey.generate()  # did:web:acme.com, registered by the client fixture
 
 
 class FixedOracle:
@@ -39,9 +42,14 @@ def client(monkeypatch):
     server.registry = server.ClaimRegistry()
     server.revocations = server.RevocationStore()
     server.agent_keys = server.AgentKeyRegistry()
+    server.principal_keys = server.AgentKeyRegistry()
     server.trust = server.TrustEngine()
     server.attestations = server.AttestationRegistry()
-    return TestClient(server.app)
+    test_client = TestClient(server.app)
+    assert test_client.post("/v1/principals", json={
+        "principal_id": "did:web:acme.com", "public_key": public_key_to_b64(PRINCIPAL_KEY.public_key()),
+    }, headers=admin_headers()).status_code == 201
+    return test_client
 
 
 def admin_headers() -> dict[str, str]:
@@ -54,6 +62,7 @@ def agent(client):
         domain="acme.com", agent_name="treasury-bot",
         allowed_actions=["borrow_against", "trade", "read"],
         monetary_limit_per_txn=100000.0, asset_classes=["treasury"],
+        principal_key=PRINCIPAL_KEY,
     )
     response = client.post("/v1/agents", json={
         "agent_id": passport.agent.id,
@@ -74,7 +83,36 @@ def test_healthy_envelope_returns_a_signed_attestation(client, agent):
     assert response.status_code == 200
     body = response.json()
     assert body["verdict"] == "ALLOW"
-    assert body["tier_used"] == VerificationTier.TIER_1.value
+    assert body["tier_used"] == VerificationTier.TIER_2.value  # money always gets the delegation check
+
+
+def register(client, passport) -> None:
+    assert client.post("/v1/agents", json={
+        "agent_id": passport.agent.id, "public_key": public_key_to_b64(passport.public_key),
+    }, headers=admin_headers()).status_code == 201
+
+
+def test_a_value_moving_intent_needs_a_grant_from_a_registered_principal(client):
+    passport = AgentPassport.create(
+        domain="unregistered.com", agent_name="bot", allowed_actions=["borrow_against"],
+        monetary_limit_per_txn=100000.0, principal_key=Ed25519PrivateKey.generate(),
+    )
+    register(client, passport)
+    response = client.post("/v1/intent", json=envelope_json(passport))
+    assert response.status_code == 403
+    assert response.json()["errors"] == ["CUSTOS-E403"]
+
+
+def test_an_agent_cannot_widen_its_own_limits(client, agent):
+    """The agent holds only its own key: it can re-sign the envelope, never the grant."""
+    payload = envelope_json(agent, amount=5_000_000)
+    unlimited = {"per_transaction": 0, "per_day": 0, "currency": "USD"}
+    payload["boundaries"]["monetary_limit"] = unlimited
+    payload["principal"]["delegation_chain"][0]["boundaries"]["monetary_limit"] = unlimited
+    resigned = sign_envelope(CustosEnvelope.model_validate(payload), agent.private_key)
+    response = client.post("/v1/intent", json=resigned.model_dump(mode="json", by_alias=True))
+    assert response.status_code == 403
+    assert response.json()["errors"] == ["CUSTOS-E403"]
 
 
 def test_allow_is_independently_verifiable_against_the_published_key(client, agent):
@@ -228,7 +266,7 @@ def test_a_registered_framework_passes_the_attestation_check(client, agent, monk
     passport = AgentPassport.create(
         domain="acme.com", agent_name="framework-bot", framework_id="langchain",
         allowed_actions=["borrow_against"], monetary_limit_per_txn=100000.0,
-        asset_classes=["treasury"],
+        asset_classes=["treasury"], principal_key=PRINCIPAL_KEY,
     )
     client.post("/v1/agents", json={
         "agent_id": passport.agent.id, "public_key": public_key_to_b64(passport.public_key),

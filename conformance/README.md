@@ -7,7 +7,7 @@ reading the Python source.
 
 ```
 conformance/
-├── vectors.json                 50 vectors + _meta (key material, exclusions, spec version)
+├── vectors.json                 54 vectors + _meta (key material, exclusions, spec version)
 ├── generate_vectors.py          the reference generator (Python) — regenerating must be
 │                                 byte-for-byte reproducible; see tests/test_conformance.py
 ├── run_conformance.py           the reference runner (Python)
@@ -23,8 +23,8 @@ PYTHONPATH=. python conformance/run_conformance.py
 
 ```
 Custos Conformance Suite
-Spec: custos-conformance/1.0.0 | Vectors: 50 | Generated: 2026-09-25T12:00:00+00:00
-  ALL 50 VECTORS PASSED
+Spec: custos-conformance/1.0.0 | Vectors: 54 | Generated: 2026-09-25T12:00:00+00:00
+  ALL 54 VECTORS PASSED
 ```
 
 ## What's fixed, so every implementation reproduces the same bytes
@@ -34,6 +34,8 @@ Spec: custos-conformance/1.0.0 | Vectors: 50 | Generated: 2026-09-25T12:00:00+00
 | `agent_1` | `aa` × 32 | primary signer; used for almost every vector |
 | `agent_2` | `bb` × 32 | wrong-key tests (`B02`) |
 | `hmac` | `cc` × 32 | Tier 0 HMAC (`B04`) |
+| `mid` | `dd` × 32 | the intermediate agent that signs hop 1 of the `H`/`I` chains |
+| `principal` | `ee` × 32 | `did:web:acme.com`, the root that signs every hop 0 |
 
 Full public keys are in `vectors.json`'s `_meta.keys`. A fixed clock,
 `T_NOW = 2026-09-25T12:00:00Z`, is used everywhere a vector needs "now" —
@@ -61,7 +63,7 @@ does for the same check. Every other vector is pure data.
 | E | Boundary — action allow/deny, per-transaction and per-day limits, time window, geo, asset class | `E200`–`E206` |
 | F | Revocation — clean, revoked (incl. at Tier 0), suspended, issuer revoked, stale-store fail-closed | `E400`–`E402`, `E405` |
 | G | Asset truth — unknown asset, no/stale observation, future-dated claim, stale claim, negative yield, drift, backing ratio, the zero-yield absolute-tolerance edge case | `E300`–`E303`, `E305`, `E501` |
-| H | Delegation — continuity, expiry, **real boundary monotonicity** (a hop cannot widen its authority) | `E403` |
+| H | Delegation — continuity, expiry, **real boundary monotonicity** (a hop cannot widen its authority), **authenticity** (unsigned hop, grant edited after signing, agent posing as principal, unpinned self-sovereign agent) | `E403` |
 | I | Trust — the score gate, inert at the default threshold | `E404` |
 | J | Attestation — opt-in, unregistered framework, build-hash mismatch, prompt-hash mismatch | `E306` |
 | K | Serialization — byte-exact canonical payloads; read `CANONICAL_SERIALIZATION.md` first | — |
@@ -87,7 +89,8 @@ revoke/suspend operations to apply before verifying), `now`, `hmac_key`
 (optional), `verify_twice` (for replay), `day_total_seed` (pre-seeds the
 per-day ledger, for `E203`), `min_trust_score`, `request_geo`,
 `registered_frameworks`/`known_build_hashes`/`known_prompt_hashes` (for
-`E306`). `expected` is `{passed, tier_used, errors}` — reconstruct every
+`E306`), and `principal_keys`/`agent_keys` (DID → base64url public key, the
+keys a verifier pins for delegation; absent means nothing pinned). `expected` is `{passed, tier_used, errors}` — reconstruct every
 input from JSON, run your implementation's equivalent of `verify_intent`, and
 diff the result against `expected`.
 

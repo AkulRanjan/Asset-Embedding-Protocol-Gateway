@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from custos_protocol.delegation import DelegationConfig
 from custos_protocol.errors import CustosErrorCode
-from custos_protocol.models import Action
+from custos_protocol.models import Action, Claim, Observation, VerificationTier
 from custos_protocol.passport import AgentPassport
 from custos_protocol.revocation import RevocationStore, SubjectType
 from custos_protocol.shield import (
@@ -305,3 +309,30 @@ def test_protect_agent_only_getattrs_the_named_methods():
 def test_shield_object_and_shield_class_are_aliases():
     assert shield_object is protect_agent
     assert shield is shield_class
+
+
+
+def test_a_tier_2_self_check_verifies_the_grant_against_the_pinned_principal():
+    principal = Ed25519PrivateKey.generate()
+    holder = passport(principal_key=principal)
+    stamp = datetime.now(timezone.utc)
+    claim = Claim(asset_id="TKN-UST-3M-001", issuer="Meridian", underlying_tenor="3M", asset_class="treasury",
+                  claimed_nav_per_token=Decimal("1"), claimed_backing_usd=Decimal("100"),
+                  tokens_outstanding=Decimal("100"), claimed_yield_bps=400,
+                  last_attested_at=stamp - timedelta(hours=1), chain="ethereum", contract_address="0x1")
+    observation = Observation(source="t", tenor="3M", observed_yield_bps=400,
+                              record_date=stamp.date(), fetched_at=stamp)
+
+    def trade(target: str, amount: int) -> str:
+        return "traded"
+
+    def guarded(config: DelegationConfig | None):
+        return protect(trade, action=Action.TRADE, tier=VerificationTier.TIER_2, passport=holder,
+                       claim_resolver=lambda target: claim, observation_resolver=lambda c: observation,
+                       delegation_config=config)
+
+    pinned = DelegationConfig(principal_keys={"did:web:acme.com": principal.public_key()})
+    assert guarded(pinned)(target="TKN-UST-3M-001", amount=100) == "traded"
+    with pytest.raises(CustosViolation) as caught:
+        guarded(None)(target="TKN-UST-3M-001", amount=100)
+    assert caught.value.result.errors == [CustosErrorCode.DELEGATION_INVALID]

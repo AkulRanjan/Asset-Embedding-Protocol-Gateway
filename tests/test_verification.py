@@ -4,7 +4,9 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from custos_protocol.delegation import DelegationConfig
 from custos_protocol.drift import DriftConfig
 from custos_protocol.envelope import create_envelope, sign_envelope
 from custos_protocol.errors import CustosErrorCode
@@ -12,6 +14,7 @@ from custos_protocol.models import (
     Action,
     CheckOutcome,
     Claim,
+    MonetaryLimit,
     Observation,
     VerificationTier,
 )
@@ -25,8 +28,13 @@ def now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+PRINCIPAL_KEY = Ed25519PrivateKey.generate()
+PINNED = DelegationConfig(principal_keys={"did:web:acme.com": PRINCIPAL_KEY.public_key()})
+
+
 def holder(**kw) -> AgentPassport:
     kw.setdefault("allowed_actions", ["trade", "borrow_against", "read"])
+    kw.setdefault("principal_key", PRINCIPAL_KEY)
     return AgentPassport.create(domain="acme.com", agent_name="bot", **kw)
 
 
@@ -60,6 +68,7 @@ def verify(envelope, passport, **kw):
     kw.setdefault("observation", observation())
     kw.setdefault("drift_config", DriftConfig())
     kw.setdefault("revocation_store", RevocationStore())
+    kw.setdefault("delegation_config", PINNED)
     return verify_intent(envelope, passport.public_key, **kw)
 
 
@@ -248,6 +257,27 @@ def test_tier_2_actually_executes_delegation_and_trust():
     assert result.tier_used is VerificationTier.TIER_2
     assert result.checks["delegation"] is CheckOutcome.PASSED
     assert result.checks["trust"] is CheckOutcome.PASSED
+
+
+def test_an_agent_widening_its_own_limits_is_blocked_at_tier_2():
+    """The agent holds only its own key, so it cannot re-sign the principal's grant."""
+    passport = holder(monetary_limit_per_txn=1000.0)
+    unlimited = passport.boundaries.model_copy(update={"monetary_limit": MonetaryLimit()})
+    passport.boundaries = unlimited
+    grant = passport.principal.delegation_chain[0]
+    passport.principal.delegation_chain[0] = grant.model_copy(update={"boundaries": unlimited})
+    envelope, _ = signed(passport, amount=5_000_000, tier=VerificationTier.TIER_2)
+    result = verify(envelope, passport)
+    assert result.passed is False
+    assert result.errors == [CustosErrorCode.DELEGATION_INVALID]
+    assert result.checks["boundaries"] is CheckOutcome.PASSED  # the forged cage alone would have let it through
+
+
+def test_tier_2_without_pinned_principal_keys_fails_closed():
+    envelope, passport = signed(tier=VerificationTier.TIER_2)
+    result = verify(envelope, passport, delegation_config=DelegationConfig())
+    assert result.passed is False
+    assert result.errors == [CustosErrorCode.DELEGATION_INVALID]
 
 
 def test_failure_is_fail_fast_and_later_checks_do_not_run():

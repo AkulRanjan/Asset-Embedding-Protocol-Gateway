@@ -15,7 +15,8 @@ import click
 from rich.console import Console
 from rich.table import Table
 
-from custos_protocol.crypto import load_public_key
+from custos_protocol.crypto import load_private_key, load_public_key
+from custos_protocol.delegation import DelegationConfig
 from custos_protocol.envelope import create_envelope, sign_envelope
 from custos_protocol.models import Action, Claim, CustosEnvelope, Observation
 from custos_protocol.passport import AgentPassport
@@ -41,11 +42,14 @@ def cli() -> None:
 @click.option("--daily-limit", "monetary_limit_per_day", type=float, default=0.0,
               help="rolling per-day limit; 0 means no limit")
 @click.option("--geo", "geo_restriction", default=None, help='comma-separated, e.g. "US,CA"')
+@click.option("--principal-key", "principal_key_file", type=click.Path(exists=True, path_type=Path), default=None,
+              help="the principal's Ed25519 private PEM; signs the grant so Tier 2 accepts it")
 @click.option("-o", "--output", "output_dir", required=True, type=click.Path(path_type=Path))
 def create_passport_cmd(
     domain: str, agent_name: str | None, allowed_actions: tuple[str, ...],
     denied_actions: tuple[str, ...], monetary_limit_per_txn: float,
-    monetary_limit_per_day: float, geo_restriction: str | None, output_dir: Path,
+    monetary_limit_per_day: float, geo_restriction: str | None,
+    principal_key_file: Path | None, output_dir: Path,
 ) -> None:
     """Mint a new agent identity and write passport.json + both PEMs."""
     holder = AgentPassport.create(
@@ -53,6 +57,7 @@ def create_passport_cmd(
         allowed_actions=list(allowed_actions), denied_actions=list(denied_actions),
         monetary_limit_per_txn=monetary_limit_per_txn, monetary_limit_per_day=monetary_limit_per_day,
         geo_restriction=geo_restriction,
+        principal_key=load_private_key(principal_key_file) if principal_key_file else None,
     )
     holder.save(output_dir)
     console.print(f"[green]Created passport[/green] {holder.agent.id}")
@@ -97,8 +102,12 @@ def sign_intent_cmd(
               help="optional Claim JSON, needed for Tier 1+ asset-truth checks")
 @click.option("--observation", "observation_file", type=click.Path(exists=True, path_type=Path), default=None,
               help="optional Observation JSON, needed alongside --claim")
+@click.option("--principal-key", "principal_key_file", type=click.Path(exists=True, path_type=Path), default=None,
+              help="the principal's public PEM, obtained out of band; Tier 2 fails closed without it "
+                   "(single-hop grants only — verify multi-hop chains with the SDK)")
 def verify_cmd(
     envelope_file: Path, public_key_file: Path, claim_file: Path | None, observation_file: Path | None,
+    principal_key_file: Path | None,
 ) -> None:
     """Run the verification pipeline offline. Exits 0 if passed, 1 if blocked —
     CI-friendly."""
@@ -110,7 +119,9 @@ def verify_cmd(
         if observation_file else None
     )
 
-    result = verify_intent(envelope, public_key, claim=claim, observation=observation)
+    pins = {envelope.principal.id: load_public_key(principal_key_file)} if principal_key_file else None
+    result = verify_intent(envelope, public_key, claim=claim, observation=observation,
+                           delegation_config=DelegationConfig(principal_keys=pins))
 
     table = Table(title="Custos verification")
     table.add_column("field")

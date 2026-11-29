@@ -37,8 +37,13 @@ These rules are enforced by `tests/test_architecture.py`, not by convention.
 Step order is API surface, not an implementation detail:
 version, schema, expiry, clock skew, **signature**, nonce format, replay, boundaries,
 revocation — then, at Tier 1+, asset truth and attestation — then, at Tier 2, delegation
-(continuity, endpoints, expiry, depth, and real boundary monotonicity — a delegated hop may
-never widen the authority it was granted) and the trust score gate. Signature precedes replay
+(depth, endpoints, continuity, **authenticity**, expiry, and real boundary monotonicity — a
+delegated hop may never widen the authority it was granted) and the trust score gate.
+Authenticity is what makes the chain authority rather than a claim: every `DelegationLink`
+is signed by its grantor (`from`); hop 0 verifies against a key in
+`DelegationConfig.principal_keys`, later hops against `agent_keys`, kept apart so a
+registered agent can never pose as a root. Nothing pinned means every chain fails closed,
+and a self-sovereign agent (empty chain) must itself be a pinned principal. Signature precedes replay
 so an unauthenticated caller cannot burn another agent's nonce. Trust bookkeeping only fires
 after signature verification passes — a pre-auth failure can never pollute another agent's
 trust history by spoofing its id. Never fail open.
@@ -50,7 +55,8 @@ exceed the limit. `boundaries.py` stays a pure function — it receives `day_tot
 parameter, never imports `trust.py` itself.
 
 The signer chooses `verification_tier`; `min_tier` lets a verifier raise it, never lower it.
-The gateway passes Tier 1 for value-moving actions, so money never moves on a Tier 0 check.
+The gateway passes Tier 2 for value-moving actions, so money never moves without asset truth
+and a grant signed by a principal the gateway pinned (`POST /v1/principals`).
 
 Asset truth short-circuits in this order: E303 unknown asset, E500 no observation,
 E501 observation too old, E305 future-dated claim, E300 stale claim, E501 negative yield,
@@ -76,7 +82,9 @@ Canonicalize with `custos_protocol/canonical.py`: exclude `proof`, collapse whol
 ints, sort keys recursively, no whitespace, UTF-8 bytes, ISO-8601 `Z` datetimes, emit nulls,
 preserve array order. Sign the resulting bytes with Ed25519; encode keys and signatures as
 base64url. Verify against a **pinned** key fetched out of band from `GET /v1/pubkey` — the
-`public_key` embedded in a record authenticates nothing. Keep `demo/verify_attestation.py`
+`public_key` embedded in a record authenticates nothing. A `DelegationLink` is signed the
+same way by its grantor, over the canonical link minus its own `proof`; the envelope's own
+signature also covers each link's `proof`, since rule 1 strips only the top-level one. Keep `demo/verify_attestation.py`
 independent of application modules; it is the second implementation that proves the canonical
 form is portable. `conformance/` formalizes this further: every SDK-reachable error code and
 every canonical-form rule has a byte-pinned vector, checked in `tests/test_conformance.py` and
@@ -92,4 +100,4 @@ reference has (see the module docstrings), except one kept deliberately: `@shiel
 leaves methods absent from its `actions` mapping completely unwrapped, not blocked. `cli.py`
 is offline-only (no `httpx`, no `os.getenv` — same rule as the rest of `custos_protocol`);
 `gateway/admin_cli.py` is the separate, networked CLI for the routes that need a live gateway
-(`register-agent`, `revoke`, `reinstate`, `trust`, `register-framework`).
+(`register-agent`, `register-principal`, `revoke`, `reinstate`, `trust`, `register-framework`).
