@@ -21,6 +21,7 @@ from custos_protocol.crypto import (
     save_private_key,
     save_public_key,
 )
+from custos_protocol.delegation import sign_delegation
 from custos_protocol.models import (
     AgentAttestation,
     AgentIdentity,
@@ -67,7 +68,11 @@ class AgentPassport:
         geo_restriction: str | None = None,
         framework_id: str | None = None,
         system_prompt_hash: str | None = None,
+        principal_key: Ed25519PrivateKey | None = None,
     ) -> AgentPassport:
+        """`principal_key` is the principal's own key: when given, it signs the grant
+        (hop 0) so a verifier pinning that principal's public key accepts it. Without it
+        the grant is unsigned and fails delegation at Tier 2."""
         agent_name = agent_name or f"agent-{secrets.token_hex(4)}"
         agent_id = f"did:web:{domain}:agents:{agent_name}"
         principal_id = principal_id or f"did:web:{domain}"
@@ -93,20 +98,17 @@ class AgentPassport:
             geo_restriction=geo_restriction,
         )
 
-        principal = Principal(
-            type=principal_type,
-            id=principal_id,
-            delegation_chain=[
-                DelegationLink(
-                    from_id=principal_id,
-                    to_id=agent_id,
-                    scope="default",
-                    boundary_monotonicity=True,
-                    boundaries=boundaries,
-                    granted_at=datetime.now(timezone.utc),
-                )
-            ],
+        grant = DelegationLink(
+            from_id=principal_id,
+            to_id=agent_id,
+            scope="default",
+            boundary_monotonicity=True,
+            boundaries=boundaries,
+            granted_at=datetime.now(timezone.utc),
         )
+        if principal_key is not None:
+            grant = sign_delegation(grant, principal_key)
+        principal = Principal(type=principal_type, id=principal_id, delegation_chain=[grant])
 
         return cls(agent, principal, boundaries, public_key, private_key)
 

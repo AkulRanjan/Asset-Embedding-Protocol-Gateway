@@ -1,6 +1,12 @@
-"""Delegation chain validation: continuity, endpoints, expiry, depth, and boundary
-monotonicity. A pure function of (envelope, config, now) — no I/O, per the protocol
-contract.
+"""Delegation chain validation: continuity, endpoints, authenticity, expiry, depth, and
+boundary monotonicity. A pure function of (envelope, config, now) — no I/O, per the
+protocol contract.
+
+Authenticity is what makes the chain authority rather than a claim: every hop carries a
+signature by its grantor (`from`), checked against a key pinned out of band. Hop 0 must
+verify against a *principal* key, later hops against *agent* keys, so the root of every
+chain is an identity an administrator registered as a principal — never one the agent
+wrote for itself. Without pins there is no authority, and the check fails closed.
 
 Single fail-fast code (DELEGATION_INVALID), matching every other verification step
 except boundaries.py, which deliberately accumulates.
@@ -10,15 +16,61 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from typing import Protocol
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+
+from custos_protocol.canonical import get_signable_payload
+from custos_protocol.crypto import sign_data, verify_signature
 from custos_protocol.errors import CustosErrorCode
-from custos_protocol.models import Boundaries, CustosEnvelope, DelegationLink
+from custos_protocol.models import Boundaries, CustosEnvelope, DelegationLink, Proof
+
+
+class KeyLookup(Protocol):
+    """A dict of DID -> public key, or anything else with the same `.get`."""
+
+    def get(self, key_id: str, /) -> Ed25519PublicKey | None: ...
 
 
 @dataclass(frozen=True)
 class DelegationConfig:
     clock_skew_seconds: int = 5
     max_delegation_depth: int = 8
+    # Trust anchors pinned out of band. Kept apart so a registered agent can never pose
+    # as a root of authority. None pins nothing: every chain then fails closed.
+    principal_keys: KeyLookup | None = None
+    agent_keys: KeyLookup | None = None
+
+
+def sign_delegation(
+    link: DelegationLink, private_key: Ed25519PrivateKey, *, now: datetime | None = None,
+) -> DelegationLink:
+    """The grantor (`link.from_id`) signs the canonical link minus its own `proof`.
+    Returns a signed copy; the input is never mutated."""
+    proof = Proof(
+        created=(now or datetime.now(timezone.utc)).replace(microsecond=0),
+        verification_method=f"{link.from_id}#keys-1",
+        proof_value=sign_data(private_key, get_signable_payload(link, exclude={"proof"})),
+    )
+    return link.model_copy(update={"proof": proof})
+
+
+def _pinned(lookup: KeyLookup | None, key_id: str) -> Ed25519PublicKey | None:
+    return lookup.get(key_id) if lookup is not None else None
+
+
+def _unauthenticated_hop(chain: list[DelegationLink], config: DelegationConfig) -> str | None:
+    for index, link in enumerate(chain):
+        role, lookup = ("principal", config.principal_keys) if index == 0 else ("agent", config.agent_keys)
+        key = _pinned(lookup, link.from_id)
+        if key is None:
+            return f"Delegation hop {index} grantor {link.from_id} has no pinned {role} key."
+        if link.proof is None:
+            return f"Delegation hop {index} ({link.from_id} -> {link.to_id}) is unsigned."
+        if not verify_signature(key, get_signable_payload(link, exclude={"proof"}), link.proof.proof_value):
+            return (f"Delegation hop {index} ({link.from_id} -> {link.to_id}) signature does not "
+                    f"verify against {link.from_id}'s pinned key.")
+    return None
 
 
 @dataclass(frozen=True)
@@ -100,7 +152,11 @@ def check_delegation(
 
     if not chain:
         if envelope.principal.id == envelope.agent.id:
-            return None  # self-sovereign agent; nothing above it to validate
+            # Self-sovereign: its own boundaries are the authority, so it must be a root.
+            if _pinned(config.principal_keys, envelope.agent.id) is not None:
+                return None
+            return _fail(f"Self-sovereign agent {envelope.agent.id} has no pinned principal key, "
+                         "so its boundaries are self-declared.")
         return _fail(
             f"Principal {envelope.principal.id} and agent {envelope.agent.id} differ, "
             "but the delegation chain is empty."
@@ -119,6 +175,10 @@ def check_delegation(
         if previous.to_id != current.from_id:
             return _fail(f"Delegation chain is discontinuous between hop {index} "
                          f"({previous.to_id}) and hop {index + 1} ({current.from_id}).")
+
+    unauthenticated = _unauthenticated_hop(chain, config)
+    if unauthenticated is not None:
+        return _fail(unauthenticated)
 
     grace = timedelta(seconds=config.clock_skew_seconds)
     for index, link in enumerate(chain):

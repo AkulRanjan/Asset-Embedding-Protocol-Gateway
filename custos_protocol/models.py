@@ -91,6 +91,15 @@ class Boundaries(BaseModel):
     time_window: TimeWindow | None = None
 
 
+class Proof(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: str = "Ed25519Signature2020"
+    created: datetime
+    verification_method: str = ""
+    proof_purpose: str = "assertionMethod"
+    proof_value: str
+
+
 class DelegationLink(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
     from_id: str = Field(alias="from")
@@ -100,6 +109,8 @@ class DelegationLink(BaseModel):
     boundaries: Boundaries
     granted_at: datetime
     expires_at: datetime | None = None
+    # The grantor's (`from`) signature over this link minus `proof`. None = no authority.
+    proof: Proof | None = None
 
     @field_validator("granted_at")
     @classmethod
@@ -154,15 +165,6 @@ class Intent(BaseModel):
         if amount < 0:
             raise ValueError("parameters['amount'] must not be negative")
         return value
-
-
-class Proof(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    type: str = "Ed25519Signature2020"
-    created: datetime
-    verification_method: str = ""
-    proof_purpose: str = "assertionMethod"
-    proof_value: str
 
 
 class CustosEnvelope(BaseModel):

@@ -29,6 +29,7 @@ import inspect
 import logging
 from typing import Any, Callable, TypeVar
 
+from custos_protocol.delegation import DelegationConfig
 from custos_protocol.envelope import create_envelope, sign_envelope
 from custos_protocol.models import Action, Claim, Observation, VerificationResult, VerificationTier
 from custos_protocol.passport import AgentPassport
@@ -83,6 +84,7 @@ def _verify(
     trust_engine: TrustEngine | None,
     claim_resolver: ClaimResolver | None,
     observation_resolver: ObservationResolver | None,
+    delegation_config: DelegationConfig | None,
     args: tuple,
     kwargs: dict,
 ) -> VerificationResult | object:
@@ -114,6 +116,7 @@ def _verify(
         signed, passport.public_key,
         claim=claim, observation=observation,
         revocation_store=revocation_store, trust_engine=trust_engine,
+        delegation_config=delegation_config,
     )
 
     if result.passed:
@@ -140,6 +143,7 @@ def protect(
     trust_engine: TrustEngine | None = None,
     claim_resolver: ClaimResolver | None = None,
     observation_resolver: ObservationResolver | None = None,
+    delegation_config: DelegationConfig | None = None,
 ) -> F:
     """Wrap a single callable (sync or async) behind a Custos verification.
 
@@ -153,12 +157,18 @@ def protect(
     value-moving action (which auto-selects at least Tier 1) still gets a real
     signed, boundary-checked envelope — it just fails closed with
     `UNKNOWN_ASSET` rather than silently skipping the check it has no data for.
+
+    `delegation_config` carries the pinned principal (and sub-delegating agent)
+    keys a Tier 2 check verifies the passport's signed grant against. Without it,
+    Tier 2 fails closed with `DELEGATION_INVALID`: the passport alone cannot vouch
+    for the limits it carries.
     """
     if func is None:
         return functools.partial(  # type: ignore[return-value]
             protect, action=action, target=target, tier=tier, on_violation=on_violation,
             passport=passport, revocation_store=revocation_store, trust_engine=trust_engine,
             claim_resolver=claim_resolver, observation_resolver=observation_resolver,
+            delegation_config=delegation_config,
         )
     if action is None:
         raise TypeError("protect() requires action=<Action member>")
@@ -171,7 +181,8 @@ def protect(
             outcome = _verify(func, action=action, target=target, tier=tier, on_violation=on_violation,
                               passport=passport, revocation_store=revocation_store,
                               trust_engine=trust_engine, claim_resolver=claim_resolver,
-                              observation_resolver=observation_resolver, args=args, kwargs=kwargs)
+                              observation_resolver=observation_resolver, delegation_config=delegation_config,
+                              args=args, kwargs=kwargs)
             if outcome is _BLOCKED:
                 return None
             return await func(*args, **kwargs)
@@ -182,7 +193,8 @@ def protect(
         outcome = _verify(func, action=action, target=target, tier=tier, on_violation=on_violation,
                           passport=passport, revocation_store=revocation_store,
                           trust_engine=trust_engine, claim_resolver=claim_resolver,
-                          observation_resolver=observation_resolver, args=args, kwargs=kwargs)
+                          observation_resolver=observation_resolver, delegation_config=delegation_config,
+                          args=args, kwargs=kwargs)
         if outcome is _BLOCKED:
             return None
         return func(*args, **kwargs)
@@ -200,6 +212,7 @@ def shield(
     trust_engine: TrustEngine | None = None,
     claim_resolver: ClaimResolver | None = None,
     observation_resolver: ObservationResolver | None = None,
+    delegation_config: DelegationConfig | None = None,
 ) -> Callable[[type], type]:
     """Class decorator. `actions` maps method name -> the `Action` it represents.
 
@@ -218,6 +231,7 @@ def shield(
                 original, action=action, target=target, tier=tier, on_violation=on_violation,
                 passport=passport, revocation_store=revocation_store, trust_engine=trust_engine,
                 claim_resolver=claim_resolver, observation_resolver=observation_resolver,
+            delegation_config=delegation_config,
             ))
         return cls
     return decorator
@@ -238,6 +252,7 @@ def protect_agent(
     trust_engine: TrustEngine | None = None,
     claim_resolver: ClaimResolver | None = None,
     observation_resolver: ObservationResolver | None = None,
+    delegation_config: DelegationConfig | None = None,
 ) -> Any:
     """Wrap a live instance in place and return it. Only the named methods are
     protected — see `shield`'s docstring for why unlisted methods are left
@@ -252,6 +267,7 @@ def protect_agent(
             original, action=action, target=target, tier=tier, on_violation=on_violation,
             passport=passport, revocation_store=revocation_store, trust_engine=trust_engine,
             claim_resolver=claim_resolver, observation_resolver=observation_resolver,
+            delegation_config=delegation_config,
         ))
     return instance
 

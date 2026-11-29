@@ -7,9 +7,10 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from custos_protocol.cli import cli
-from custos_protocol.crypto import public_key_to_b64, save_public_key
+from custos_protocol.crypto import public_key_to_b64, save_private_key, save_public_key
 from custos_protocol.passport import AgentPassport
 
 
@@ -145,7 +146,16 @@ def test_verify_with_a_claim_and_observation_runs_asset_truth(runner: CliRunner,
 
     public_key_file = tmp_path / "public.pem"
     save_public_key(holder.public_key, public_key_file)
+    claim_file, observation_file = _market_files(tmp_path)
 
+    result = runner.invoke(cli, [
+        "verify", "-e", str(envelope_file), "-k", str(public_key_file),
+        "--claim", str(claim_file), "--observation", str(observation_file),
+    ])
+    assert result.exit_code == 0, result.output
+
+
+def _market_files(tmp_path: Path) -> tuple[Path, Path]:
     now = datetime.now(timezone.utc)
     claim = {
         "asset_id": "TKN-UST-3M-001", "issuer": "Meridian", "underlying_tenor": "3M",
@@ -161,12 +171,36 @@ def test_verify_with_a_claim_and_observation_runs_asset_truth(runner: CliRunner,
     observation_file = tmp_path / "observation.json"
     claim_file.write_text(json.dumps(claim))
     observation_file.write_text(json.dumps(observation))
+    return claim_file, observation_file
 
-    result = runner.invoke(cli, [
-        "verify", "-e", str(envelope_file), "-k", str(public_key_file),
-        "--claim", str(claim_file), "--observation", str(observation_file),
+
+def test_tier_2_needs_the_principal_key_on_both_create_and_verify(runner: CliRunner, tmp_path: Path):
+    principal = Ed25519PrivateKey.generate()
+    principal_private, principal_public = tmp_path / "principal.pem", tmp_path / "principal.pub.pem"
+    save_private_key(principal, principal_private)
+    save_public_key(principal.public_key(), principal_public)
+    out = tmp_path / "passport"
+    created = runner.invoke(cli, [
+        "create-passport", "-d", "acme.com", "-n", "bot", "-a", "trade", "-m", "1000",
+        "--principal-key", str(principal_private), "-o", str(out),
     ])
-    assert result.exit_code == 0, result.output
+    assert created.exit_code == 0, created.output
+    envelope_file = tmp_path / "envelope.json"
+    runner.invoke(cli, [  # 900 of a 1000 limit escalates to Tier 2
+        "sign-intent", "-p", str(out), "-a", "trade", "-t", "TKN-UST-3M-001",
+        "--amount", "900", "-o", str(envelope_file),
+    ])
+    claim_file, observation_file = _market_files(tmp_path)
+    verify = ["verify", "-e", str(envelope_file), "-k", str(out / "public.pem"),
+              "--claim", str(claim_file), "--observation", str(observation_file)]
+
+    unpinned = runner.invoke(cli, verify)
+    assert unpinned.exit_code == 1
+    assert "CUSTOS-E403" in unpinned.output
+
+    pinned = runner.invoke(cli, [*verify, "--principal-key", str(principal_public)])
+    assert pinned.exit_code == 0, pinned.output
+    assert "tier_2" in pinned.output
 
 
 def test_inspect_a_passport_directory(runner: CliRunner, tmp_path: Path):

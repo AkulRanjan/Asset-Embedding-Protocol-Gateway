@@ -4,7 +4,7 @@
     "generated_at": "2026-09-25T12:00:00+00:00",
     "t_now": "2026-09-25T12:00:00+00:00",
     "t_expired": "2020-01-01T00:00:00+00:00",
-    "vector_count": 50,
+    "vector_count": 54,
     "keys": {
       "agent_1": {
         "seed_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -13,6 +13,14 @@
       "agent_2": {
         "seed_hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "public_key_b64": "fVnFYj3UCnSqTVoyrGRdOz-V2urkwiviVHbdakhvc4I="
+      },
+      "mid": {
+        "seed_hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "public_key_b64": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ="
+      },
+      "principal": {
+        "seed_hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "public_key_b64": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
       },
       "hmac": {
         "key_hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
@@ -68,7 +76,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -101,7 +116,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "vZe-hgslS5_sOY_1uM3NrgcvWWITlpZS7z3-pg9SuBUr3N9U-E0-mCoiYf3i5sExAlVQ4710b1e46Dn4soYpBg=="
+          "proof_value": "-87aHj2zD998rS6TBcdXj2Cr-J96zAUEokH2E6R3VIokWeagJnym0d9mYHCtVqg1CXVXfoRamY-8YP5gIAMODg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -113,6 +128,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_0",
@@ -163,7 +185,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -196,7 +225,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "yICSPcxv2ZB2tZ-ca_VhDy_ZF6H94_pnBNBYc6iM1nhZM0jwTNcOmxsYAIv9AxE1sgLuV3vKYPUGrIy-MLaYCA=="
+          "proof_value": "7OwPCFVVlp-tALNkcgO-5P-4c_GLa9I5DA2nWScu8sn2zKq6TqN6plOUXR36SJ7vIO6GkYgEewMEgI0p34FgAQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -208,6 +237,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -260,7 +296,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -293,7 +336,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "VWSXlpWzEbQa4PNjwrGrQNViAhkMqsxTvwK0xdrAqcJPp49qVltxPPz060Rh-jaZ6dm1rxhBJkJB9Qa491ueCg=="
+          "proof_value": "gIfyRpm4Nz3eDHWVM8us1a6vl62HphM1IQ8Xy360OeTnMztZpSayUh_EaDJcZKKdHKaUBaEntAZLbhAyl4N7Bw=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -305,6 +348,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -357,7 +407,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -390,7 +447,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "WclgM47eHFtDHfKuDPEX1keghlupe_bxArrK9qXLf_TRR4JP2GTIeF4AJ1hFY_UNIh0qaUnfmqF4E5Al7TRgAw=="
+          "proof_value": "dN4WUgKW0SpJ8JLdJo2ZMSDoODgUr_urgwOTbwts3755gni4Z_loLulOdMQP4FUNzHEZ7LgocNTtbJffSvgZAA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -402,6 +459,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -454,7 +518,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -487,7 +558,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "IxO9JYyp7nKW23gvFDK4FTH_pb6TPzELCgHQ_69FScvoAYB2MvXm6V2xfA2h-6UGA6u2uVYdiNyaZITPC0mhAQ=="
+          "proof_value": "b-pqmxBS1sTWOHK0MAvQBwPzotOKZW8PWjiifjB1AMqVhr00xjxlMDg6SUB5RMV0r2LmeF4uS6cwLZSBplR_CA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -499,6 +570,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -551,7 +629,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -584,7 +669,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "R1VD6YU6VEIfVO7PRtMxyNLwdbx7RLrGxNC0WDUk7L4woWCpjXHTy3oY4nb-guqPnwf0S_XYcl5bVSRQo_bjBw=="
+          "proof_value": "wbvKl_Vc5An5XnDmhIQXUhl7myMgLMzJjcGCVU2BLF77toMN1CpXPnbN4ACSxkM-7xZ_2m5bG0d01-h6h75QCQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -596,6 +681,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -648,7 +740,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -681,7 +780,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "Njh5sRGqO2u4qm6saAd_ict8kMDzn_NEiFQ-Q1yUAyK5HvUHxL6xXtTNPpgH0WldFidlhw0rK9_xjkXbbKJiBA=="
+          "proof_value": "6gZtPilagLEKVse4EEJFlpIurUn6NO9Xum6fnc6tRFfZ_7xL5GjnvoYLj6waZudR-es2Mrjx7r604D6FAGUKBg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -693,6 +792,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_0",
@@ -743,7 +849,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -776,7 +889,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "QZ0P90EyiLBzECkIbFgTAGUZAgxYYCDh8wDHRPyyIvBjbFKZGOo3EcwWJ13GPBnipEQKCZGOLtx_EZsr7BhiBw=="
+          "proof_value": "nyWg_Vv0ACAhgubmD6TNYn042bBzHbnrNXLq6IyRT_KhygsHRlpYTGSpYv6FiAeKQ_lU0_NbZJV1y5QjcPcyAg=="
         }
       },
       "verify_public_key": "fVnFYj3UCnSqTVoyrGRdOz-V2urkwiviVHbdakhvc4I=",
@@ -788,6 +901,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -840,7 +960,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -873,7 +1000,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "vinq7JKc-IFMMrDmNdcUMGmhJqK_xiMd5FBn08NUk5QoDBJ9IiPwUaJSQGjsz3_GkL-2CFR1OnvPJCMnaFM4BA=="
+          "proof_value": "hjDCyU1e7J8Po64jcOEWpIABKZDKOcdNfj1-dL-pQSkHfukEPEEzUE58uJJMoWLpMRfmtt7jmtkc1Rqyk7IbBg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -885,6 +1012,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -937,7 +1071,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -970,7 +1111,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "hmac",
           "proof_purpose": "assertionMethod",
-          "proof_value": "jaOOaqRrfBq2gap49l9Yqo26yXQL-lDNleuKlL3xVPo="
+          "proof_value": "VVvqUNTJ0yQBUZbPAdFkGM_3AmUvGy7ttlNKGrdvNCE="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -982,6 +1123,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_0",
@@ -1032,7 +1180,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -1065,7 +1220,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "HnpSPawLkwuD2UEXlH-swhF2NeoJKjdRY9H4d75vwHWZ4ob8n5GqTe6JI0HLxmV_fcPTO6K6IJgahH7oiDLtDw=="
+          "proof_value": "bYoWnkyc8LiVQSTXd5zxNeC_XfcbMJa7IWk_j63t_TRZfyaJ1ybwtBsihTpEQc76agkxFP77HCLXSoRvZJZTDg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -1077,6 +1232,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_0",
@@ -1127,7 +1289,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -1160,7 +1329,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "Gl9c5wZE62auo9en7PcMyjjYhiNRbAcf1JXDYb2FLBDC3fv1HIo7sqKU_pWnAQ5MKDBDeepNKD3IQ5PBhM7fAA=="
+          "proof_value": "qzXQjMWMyPu0A7qLhsO1cHkPCDgaBoZaCEbimQF6-mACsl4e31iC0kGvKqYKL35Z--cEzbtDEEfWc51ePTHNBg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -1172,6 +1341,13 @@
       "verify_twice": true,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -1231,7 +1407,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -1273,7 +1456,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "qTfGsVAGlU7qk_XFUlX1V0qxuAGstlezXN4A9V6ELj4qZFp7HpMZOzPjy-X_QZvJuVKVxeLIc2FvJzIZErNTCw=="
+          "proof_value": "l8AHe8TP_rT1EU5m1fxIAi0t6UW8zn4ao3giCkwdqAVFjwfPi1w0ILCiOnUp4KlufSAU5epXLBllKDxzJK_BCQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -1305,6 +1488,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_1",
@@ -1362,7 +1552,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -1404,7 +1601,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "dx0439Affj5x8EbgO5pekqk_-2fI2QtkfWlc7uetb37iEVhd4sskug4J-Dmkr9DfXof8QQNLwLxpwv4wcdWOBg=="
+          "proof_value": "bAxWRItgzG7V5BszVE8fdVNe6X96xrZ16tHOEm9iOaaCn5r6mAQJd3qsTtf9ld4U_Zum_BHZPUn_SKdpwq25DQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -1416,6 +1613,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -1475,7 +1679,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -1517,7 +1728,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "5GDGSyeE5fD0AsD2_Cz4MfPknkfONDNUdhKmWZn_J1c_Oy-C9t7_fFJEG-iUZvC55RK_lJTt_R-Tn-tK9y0gCg=="
+          "proof_value": "TdPaNkNRfa0TF-Y0kpLpfRrHPUftcpk9pSg26cLDgXmeJzbtU-eqIf_ywx0NBVzEr7rf4WxxWYbrTrMLYZutAA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -1529,6 +1740,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -1588,7 +1806,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -1630,7 +1855,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "IN0gVzI09wa7eu8nGfcrMaTSCOxhFnJOS8LA26e96-TBULS6E2wuHIhX0S4TZUUVgRGZpFktq59e_nOmkitxCw=="
+          "proof_value": "0z2DWX5ycucwCl6gb-TlOUB08ql2BOHDqagZhJTfkXG9dg-Mdroby8b_0OC-T_o-61n_07WjSWqlD1z9bPSaBw=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -1642,6 +1867,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -1701,7 +1933,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -1743,7 +1982,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "GQ_9W4mQXhv3NAHGQDgyqzcqXrjO3yWI6WFyO11PYQhzQcwujYzowZxFs-43PCnXxZsDjokYp655KxP40J70Bw=="
+          "proof_value": "WxCTFUyCZkgjm13gBjrxQRhE9W_cWkhAVsix0E2oE0-uZAQ_Fve52frc-moGBRsVvtYEc6rPHsJyIwdfPjnnAQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -1775,6 +2014,13 @@
       "verify_twice": false,
       "day_total_seed": 1500,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -1830,7 +2076,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "mwk1VYLefKrVueDPqyprb0gtVoVwc5cBlgHKHWxrv3Hz0wzDQcWjSExErnt_Qsav5JskRxHslw-hugoejR6eCA=="
+              }
             }
           ]
         },
@@ -1868,7 +2121,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "AolHLcM7Y3RPACjOLwvf5EK1-eNQybNgl4DkPD1VVYhngVtbSbQzlmQTbTi_tV2PmHiFzdLxYIBxQo2_MfUdDw=="
+          "proof_value": "BTIMKuoq2OJtYByVd10lbrw7OpXqGxCGVjkhLpx5FfnxhONY9HHhZ69prI1o8HFIgM8d5qawJMha7KCjw6LqAg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -1880,6 +2133,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -1939,7 +2199,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -1981,7 +2248,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "TGcuAHCseETpZYDnnXAhsK_gqJEJBpJpqARIRypWu3Ba53Ar1YJ9k_XY00MzAmGmU9bLWvMuvOquxnYbXqJ9Dw=="
+          "proof_value": "KgJ0pXv98QOlWZvKQytiZzmrcKTxKD-uDVxPm2gTM7-pZD9dDslcUrLQkCCTOwbzBWSFBTx3s2gbJHtEoo1nDg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2053,7 +2320,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -2095,7 +2369,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "bWSZ6ggwTKmiSWC8bJkZgU5BrUnvgYD9nRmAzq01_zOpKhrhrrSLpdJWYI3lA2zXeXQa3wzUt3cCf8lhX3lcCQ=="
+          "proof_value": "FfAuI_YAhYZRUMuGoov-dp-T6CeuNezdG0Nj8Kyn6OyIZ_FHdSnCs0e82sGmU3V2dgj5CMxhao4WIh5Qt7iTAQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2119,6 +2393,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -2171,7 +2452,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -2204,7 +2492,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "ZLMFI-FNGjlGeu8rXeTjxVZMPENjARjEubWxCyZSkQT6IO8E8ZY3YQTo7bsEZkQ4cbS1E3-6qJQ18aqamL8RDA=="
+          "proof_value": "BXOPXzRmuLBqjCDYzalY8EcKg2Qp8xFf9iXx-F9vEGwGtrUqZt4mA30SyFffLfOYYThRgY17fJvqjsGk-3npDw=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2216,6 +2504,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_0",
@@ -2273,7 +2568,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -2315,7 +2617,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "b36d-AkXjOC6crYTtEtPe-sdXPJyWbWXQfO5gL--ZEk8YGYlqKC450L6l-3sCO-SCSQnoTX9nkgHtv2ruKJeCg=="
+          "proof_value": "NxvVTv76XfxaOexVAsLMRPBTdnol7kUCTPHex1Ykm-BqmzysZADuT8qwwUvvfVSG6zJSbSv0ULKfVc9zWwt6CQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2333,6 +2635,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -2385,7 +2694,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -2418,7 +2734,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "mVloxemjG0xqRgar0TLbY9AFEpioLS3o1F0dQUf21FrkUVnxZvhAqbRyAfwbzAUN8le87engNevdBqJ1NkvuBA=="
+          "proof_value": "wtWyr-INv06wdaZsqsGrDZgeeU317Iy-4u9D7EXBdbrltJF-5U7DLsH4Al99kF4ViHP3HLGB7j7rzrfozgIvDA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2436,6 +2752,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -2488,7 +2811,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -2521,7 +2851,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "npv_tPckqcJXYVf4EMLFk7QCd5M7EHZ3E6J97XYoMzMLhjxRBHB8yPmRbULcCsY5a677mcoM4Emj5bTZgsAjDA=="
+          "proof_value": "i3IyyOAvV29f6LPjqi5IxAulfuz7rIyIK9N-RkRQlznDuuIm0SY2e3kAYtgBcp97A6cs17W3K8Pk9prHCW-LAQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2540,6 +2870,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_0",
@@ -2599,7 +2936,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -2641,7 +2985,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "XbfvY3t3mG7T7QzOWiTopj0qKUmtjmjZaUAmi7DVPVSgNL2rN9MbINfBaP9k2rRWfQw32dE2MRjhtHcGO2q7Cw=="
+          "proof_value": "uvxzLyLfvMV7FrTypLp5BgLWVLFnMxrv-k7alyFZLNVVb8cSa6p84fFwzzLj_5WR1GxpKJv4hXea1oKlxZVtBA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2671,6 +3015,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -2723,7 +3074,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -2756,7 +3114,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "z64Wb0iYlXLO064d2Khsj2qRCTwVmampfaHvDou0KmyqumOVYwpYwcDTmcq1WbmuvrbRjFmOnexjlQCDi8k_AA=="
+          "proof_value": "ZpZzHsEDFRkllKKq1Ns8Q0pNK2Otjl43SDgvv2xpndLCDUVUiGaMDp2sDeVGHztampqNgLt_hjKwEsJWe5PDCg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2830,7 +3188,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -2872,7 +3237,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "ErJP7sHwHfTDIRZ9My-XThk5LEiZr-Jpln5pTs-V3c-KoX9NsQZ9p-zlZo3__A4_9V6ETCbpmHmnyFjwOQrFCg=="
+          "proof_value": "jfvvCBnhq9izjFQWrCPmG_rzG5AkaYGDu0ZEbBjSRhcUDRgJDx6_c1aRqDGuZigexIFw6Nq9_-ir43LtLkO4BQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -2884,6 +3249,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -2943,7 +3315,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -2985,7 +3364,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "-rD8ki9PlauYBoGIzmd9mLO8d8lPz1tgysgljNb1vZo5IpSOBWbVvm5QYj_CvILZsFXjkoVbes9ZPwCHkleaAQ=="
+          "proof_value": "qDbnkHAkpGcvMWM9jIZ0vvEecp8uqpjDz8yhQ0CpGV9d2el-yILewTmnjwOEsrqcfk8uToVravUinfWfyJEEBw=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -3009,6 +3388,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -3068,7 +3454,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -3110,7 +3503,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "uZk7q_3-bVo-UpBGGKfS7NJa1JFq5qSmIaUIfs4RV3YoDuvZz0pgf7jkVZbwnW5CnoX2PnVviJGlfv4CvT43Aw=="
+          "proof_value": "S9wnFpK28iFtePOAPccuXeKoUzjjefOOpUjRVEruTA29uYahO0RQHDkAPWpKLtdnqNrHVjZzb0fqz3orCTe5BQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -3142,6 +3535,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -3201,7 +3601,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -3243,7 +3650,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "Zdpz82uXenY8sQoMSHyZaul_85phFzFXK9ynIJSDtFVbxm7oKaOolugBTGfNdzrajDfbMgCqBDN3FlYD3DJADg=="
+          "proof_value": "xaN16buwOGmZ5_aT1zKiIlGyRHogphdWZLZCZ3S_I144weOTmseKQa6htuUWvpiHpWntnvTjMYTjDW6XeM8nAA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -3275,6 +3682,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -3334,7 +3748,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -3376,7 +3797,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "--hX6E_M06_5P5ST-RFPBCeJBQcW4WdgNbMDB2Dfpo7uKzlFkBijfuDtAIjE6amqywjaZUPXeKPfAyNKfFvgCg=="
+          "proof_value": "XrLKVy7WAYpp5w5ALAYLk4hOnAwuGnk6pIQYwwkKKPlhbWF23YgJtoQxLyqyr1qSPve3wSVLzLTpz_4vXWu7CA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -3408,6 +3829,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -3467,7 +3895,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -3509,7 +3944,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "kfPv6Az2g6SRB-tj2KmRnDudKUifUM1NVnffM7hqcK0iEYlry6nqzgFk2AVZ0JMWWgmULwzYKLLPH-P3L8O1Bg=="
+          "proof_value": "jmatqqWEusx6kUJOg11gn61qEo4j2zhgsYDdLIw47bGmGO9zAvMru4wwKFHXl_QPLupnOQOwJ0WnTVpzWsZfAg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -3541,6 +3976,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -3600,7 +4042,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -3642,7 +4091,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "4jGSCHTZa4itZfoB1aCPGtGjDGi3GNhwQSHJ0bIUemAe4Ql3TfMh8z_2bUy3B2uIys0FW3UmtkVLv3FVGzJwBw=="
+          "proof_value": "0IcBfN7vDQYqGEEouMsZBS4LYdRcjrYLbI1hzCO31zN44_saEYFWC-8RW6zMHQ7eoMzZRASnjt6_sOsawr9ZCA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -3674,6 +4123,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -3733,7 +4189,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -3775,7 +4238,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "S6_ibPqISJs1IG_vGaiwyW17_TucBx4L3tx_VJVJK7FMU1QnF_poo7h0aF7UVv8l3kPc8m8SIx7atudEdz_MBQ=="
+          "proof_value": "zHXm8Bqz3LpR_w4iy8FMSIi5L_wWemBaE-6J3_8lqbXO2p2eXwHV-IxPgRY5WKJW1zEjh8yvS0VHic-JrOBgBg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -3807,6 +4270,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_1",
@@ -3866,7 +4336,14 @@
                 }
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
             }
           ]
         },
@@ -3908,7 +4385,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "CrapWrvqdAqxVRbsozKK8t-ztpcn1m7frtIlQLTGFks3iU9jXHmP3h_F-W32sbA-eNQsnXbKrFXpJ9Zqg_EzBw=="
+          "proof_value": "WHNPhCwGJuu5Nm1uBsEIEF-KED4OTF548KMtJro5jYVUkXnAKhsVQuFACynaQEjqrAKLdtfKiu8nEJCwKomgDA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -3940,6 +4417,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_1",
@@ -3990,7 +4474,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-23T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
             },
             {
               "from": "did:web:acme.com:agents:mid",
@@ -4012,7 +4503,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "QRozf8KbcjE7LqjIQIBseoW2njZZp79pwDLHDzC7x0kK3Hk1bKCNFVA54UOdRPetIWgBYClXwFp-Tdf9pFYwBw=="
+              }
             }
           ]
         },
@@ -4047,7 +4545,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "4jwE69o2MzfjbH59fDNDsxdZEgP_Psi5jCIsHRyocvGBoHwf7h9heorcU-2JZeIejhiW9MATO0Zo-zCj4RdzAw=="
+          "proof_value": "tcnStTAPW2B7ObXmy6zszco6EJ95qV1Wm9tKf8dgxjDrwz7S5qjnvSLphNiPEhUOL1F_cDWVkSuLbzTvJhUNCg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -4079,6 +4577,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_2",
@@ -4129,7 +4634,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-23T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
             },
             {
               "from": "did:web:acme.com:agents:someone-else",
@@ -4151,7 +4663,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "QRozf8KbcjE7LqjIQIBseoW2njZZp79pwDLHDzC7x0kK3Hk1bKCNFVA54UOdRPetIWgBYClXwFp-Tdf9pFYwBw=="
+              }
             }
           ]
         },
@@ -4186,7 +4705,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "FUIWBQUoddQ02SgOx2Iu8ONC2Hd9XRXJxXQij1sUkCOm2e0v_XbqAB9OaSbcwxU0isDl5A_2CK9wMEkYt0AAAA=="
+          "proof_value": "jLGGIsHEqP2NCVJ9-60ahlScRvXw_Hd221MKzRNHe08VSD94dGSSKVYYx9HlORf8HHCE3UGZdPf5e3DZl6J8Dg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -4218,6 +4737,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_2",
@@ -4270,7 +4796,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-23T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
             },
             {
               "from": "did:web:acme.com:agents:mid",
@@ -4292,7 +4825,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": "2026-09-25T11:00:00Z"
+              "expires_at": "2026-09-25T11:00:00Z",
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "koGmnlX7rqND6c00GvEWJNgc_QG8GkAivPASBqoHRcaMQga7igX4obLBpNK9UOzvBCDUcAwsJ3e6huQBx8QMDg=="
+              }
             }
           ]
         },
@@ -4327,7 +4867,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "9feztliZRwVs1wjKDOME54ckwPoWU0EXxnhPFnjxz_Y6VxeSyx6pBKzhPdC91Jbv3Mi0uKBtdLE6SUru42_sBw=="
+          "proof_value": "V9CHjsL6GdBLqDpaldMevTyjwFjSx241pF1vvkCFkSyS4xSb9XAc5DLXrg9IiIntDw4fOfW2UWIB7aGYi_T9Bg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -4359,6 +4899,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_2",
@@ -4411,7 +4958,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-23T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
             },
             {
               "from": "did:web:acme.com:agents:mid",
@@ -4434,7 +4988,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "e7P8GghGC4siOeVNxn-PkH4u9DH-d0TjPA8JS8vRtGmWOQ9_2_IDQTu5qRQzKPCViUcRZI-N8Ox5jBbuhm02CA=="
+              }
             }
           ]
         },
@@ -4470,7 +5031,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "2esnQQU-bi7J0Jqj_Mlejwvqy9X2NIEAhwOTRhChLbFqsa-_rnEphab-Lp0ZIIiNXmQb3jGwyzMJ70D0pOYeBw=="
+          "proof_value": "MUphvzOGZoJLibtcDfis9DEaBKVj8MQBznD-F65kZRegxUPexj7P-E48aBkR7nkZlfkE83codgqo-icRHOesDg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -4502,6 +5063,567 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_2",
+        "errors": [
+          "CUSTOS-E403"
+        ]
+      }
+    },
+    {
+      "id": "H05",
+      "category": "delegation",
+      "description": "A hop carrying no grantor signature is rejected.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:leaf",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com",
+          "delegation_chain": [
+            {
+              "from": "did:web:acme.com",
+              "to": "did:web:acme.com:agents:mid",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 1000.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-23T12:00:00Z",
+              "expires_at": null,
+              "proof": null
+            },
+            {
+              "from": "did:web:acme.com:agents:mid",
+              "to": "did:web:acme.com:agents:leaf",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 500.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-24T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "QRozf8KbcjE7LqjIQIBseoW2njZZp79pwDLHDzC7x0kK3Hk1bKCNFVA54UOdRPetIWgBYClXwFp-Tdf9pFYwBw=="
+              }
+            }
+          ]
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount": 100
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [],
+          "monetary_limit": {
+            "per_transaction": 500.0,
+            "per_day": 0.0,
+            "currency": "USD"
+          },
+          "asset_classes": [],
+          "geo_restriction": null,
+          "time_window": null
+        },
+        "verification_tier": "tier_2",
+        "entropy": "nonce:00000000000000000000000000000027",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "I37f9nqwOVF2QFcnvSU6_gFxOObRRaJ6lrpv8kxn6GagqvAozaO4_SgAT_UCqbT10H6tkdPh_E6GtwssL6_iAg=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_2",
+        "errors": [
+          "CUSTOS-E403"
+        ]
+      }
+    },
+    {
+      "id": "H06",
+      "category": "delegation",
+      "description": "A principal's grant edited after signing (limit removed) is rejected.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:leaf",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com",
+          "delegation_chain": [
+            {
+              "from": "did:web:acme.com",
+              "to": "did:web:acme.com:agents:mid",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 0.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-23T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
+            },
+            {
+              "from": "did:web:acme.com:agents:mid",
+              "to": "did:web:acme.com:agents:leaf",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 500.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-24T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "QRozf8KbcjE7LqjIQIBseoW2njZZp79pwDLHDzC7x0kK3Hk1bKCNFVA54UOdRPetIWgBYClXwFp-Tdf9pFYwBw=="
+              }
+            }
+          ]
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount": 100
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [],
+          "monetary_limit": {
+            "per_transaction": 500.0,
+            "per_day": 0.0,
+            "currency": "USD"
+          },
+          "asset_classes": [],
+          "geo_restriction": null,
+          "time_window": null
+        },
+        "verification_tier": "tier_2",
+        "entropy": "nonce:00000000000000000000000000000028",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "in7vf_7sRqJ4nnr0QDbJoei5hWP_xaHsAXs_oiw3vlhlQYfGw0x6JnQlecvMZWnlwZaCmJcJ4lr-m0lSNpNTAg=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_2",
+        "errors": [
+          "CUSTOS-E403"
+        ]
+      }
+    },
+    {
+      "id": "H07",
+      "category": "delegation",
+      "description": "A registered agent naming itself principal and granting itself authority is rejected.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:leaf",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com:agents:leaf",
+          "delegation_chain": [
+            {
+              "from": "did:web:acme.com:agents:leaf",
+              "to": "did:web:acme.com:agents:leaf",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 0.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-24T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:leaf#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "mlaXFo9mX-n4qr-cU2HG-IJQyuIAKhxsUQk6lQ5c3fac63IG8-tP2bkdRP_gp51VYuibHFu0PboYQc_UFNt6Dg=="
+              }
+            }
+          ]
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount": 100
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [],
+          "monetary_limit": {
+            "per_transaction": 0.0,
+            "per_day": 0.0,
+            "currency": "USD"
+          },
+          "asset_classes": [],
+          "geo_restriction": null,
+          "time_window": null
+        },
+        "verification_tier": "tier_2",
+        "entropy": "nonce:00000000000000000000000000000029",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com:agents:leaf#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "Z0jNITXhG7_p0W69_KzoddVyWEVhataPsn5SEDYZBUHt_Ofyg--6wXDJX8ieFN2r4FpOGx7iHSUHXo84J6X4Bw=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_2",
+        "errors": [
+          "CUSTOS-E403"
+        ]
+      }
+    },
+    {
+      "id": "H08",
+      "category": "delegation",
+      "description": "A self-sovereign agent (empty chain) that is not a pinned principal is rejected.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:leaf",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com:agents:leaf",
+          "delegation_chain": []
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount": 100
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [],
+          "monetary_limit": {
+            "per_transaction": 500.0,
+            "per_day": 0.0,
+            "currency": "USD"
+          },
+          "asset_classes": [],
+          "geo_restriction": null,
+          "time_window": null
+        },
+        "verification_tier": "tier_2",
+        "entropy": "nonce:00000000000000000000000000000029",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com:agents:leaf#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "NuziU3JShTndEhdX-wHttLC3xkVbdQ0niDHePF5ouvxxya4_iKIDOBHh1ZbXXZzE80jbK3i8kJZmyR6f8xfnCw=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_2",
@@ -4554,7 +5676,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-23T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
             },
             {
               "from": "did:web:acme.com:agents:mid",
@@ -4576,7 +5705,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "QRozf8KbcjE7LqjIQIBseoW2njZZp79pwDLHDzC7x0kK3Hk1bKCNFVA54UOdRPetIWgBYClXwFp-Tdf9pFYwBw=="
+              }
             }
           ]
         },
@@ -4602,7 +5738,7 @@
           "time_window": null
         },
         "verification_tier": "tier_2",
-        "entropy": "nonce:00000000000000000000000000000027",
+        "entropy": "nonce:0000000000000000000000000000002a",
         "ttl": 300,
         "issued_at": "2026-09-25T12:00:00Z",
         "expires_at": "2026-09-25T12:05:00Z",
@@ -4611,7 +5747,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "1np4xKxElfvRFWjnas0Tq5mJCWSePkD05wEng0R__O47eQ7WBQVBLcY5aADLjYV3iKTWxaWW0H95ewxNlPAaAQ=="
+          "proof_value": "drDlwORFXeFFi0SSvm4pfmvE0ZG1-8TQzpXrCE5omtcOzqq1TqDvtwWxbCjqBTWF8rX0vcA8fdGepyxE6vZzCA=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -4643,6 +5779,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_2",
@@ -4693,7 +5836,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-23T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
             },
             {
               "from": "did:web:acme.com:agents:mid",
@@ -4715,7 +5865,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "QRozf8KbcjE7LqjIQIBseoW2njZZp79pwDLHDzC7x0kK3Hk1bKCNFVA54UOdRPetIWgBYClXwFp-Tdf9pFYwBw=="
+              }
             }
           ]
         },
@@ -4741,7 +5898,7 @@
           "time_window": null
         },
         "verification_tier": "tier_2",
-        "entropy": "nonce:00000000000000000000000000000028",
+        "entropy": "nonce:0000000000000000000000000000002b",
         "ttl": 300,
         "issued_at": "2026-09-25T12:00:00Z",
         "expires_at": "2026-09-25T12:05:00Z",
@@ -4750,7 +5907,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "uS_rWj0cokA1QE7nwN4JRS-D-WWZtIrNqWkUM7tTy8JlaN5v090q8-ipNECML1WkWRJ66BfTF6jkkGSQXYYSBA=="
+          "proof_value": "tc7ledF7TnBDMe2511-NKkZC2AlkOm7DvJjU9pEVpXK4YzwCV5wXei-ZBRY3rK5EGi5qCtRySD0Sy3zf5WYeBQ=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -4782,6 +5939,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.5,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": false,
         "tier_used": "tier_2",
@@ -4834,7 +5998,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "G0mwXBFj3pm9Hva9K7IsxaVYZX79xHbYFG8_RkZkRRpjLEbzAnpWUP13Ew4nLtaLmQo9f8pe2VPUPK5Oky3vCg=="
+              }
             }
           ]
         },
@@ -4858,7 +6029,7 @@
           "time_window": null
         },
         "verification_tier": "tier_1",
-        "entropy": "nonce:00000000000000000000000000000029",
+        "entropy": "nonce:0000000000000000000000000000002c",
         "ttl": 300,
         "issued_at": "2026-09-25T12:00:00Z",
         "expires_at": "2026-09-25T12:05:00Z",
@@ -4867,7 +6038,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "RlyxC6BdHTwTi1MUoXBMeRdF2cIh6NzPvHTJxaKZl1AKieuIaH-78R0Zuu99IOyqtQ7Onv9mbnxncUnmnx5iBg=="
+          "proof_value": "P08JQZEf6VmgJyxJrm814BiwHSod_aC6dF3Lg_gi9SSx0UkOCCWBJtI7QEZeFywBMawNAhJ0Qr5cSJPnhZ8KAg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -4899,6 +6070,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "expected": {
         "passed": true,
         "tier_used": "tier_1",
@@ -4949,7 +6127,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "G0mwXBFj3pm9Hva9K7IsxaVYZX79xHbYFG8_RkZkRRpjLEbzAnpWUP13Ew4nLtaLmQo9f8pe2VPUPK5Oky3vCg=="
+              }
             }
           ]
         },
@@ -4973,7 +6158,7 @@
           "time_window": null
         },
         "verification_tier": "tier_1",
-        "entropy": "nonce:00000000000000000000000000000029",
+        "entropy": "nonce:0000000000000000000000000000002c",
         "ttl": 300,
         "issued_at": "2026-09-25T12:00:00Z",
         "expires_at": "2026-09-25T12:05:00Z",
@@ -4982,7 +6167,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "RlyxC6BdHTwTi1MUoXBMeRdF2cIh6NzPvHTJxaKZl1AKieuIaH-78R0Zuu99IOyqtQ7Onv9mbnxncUnmnx5iBg=="
+          "proof_value": "P08JQZEf6VmgJyxJrm814BiwHSod_aC6dF3Lg_gi9SSx0UkOCCWBJtI7QEZeFywBMawNAhJ0Qr5cSJPnhZ8KAg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -5014,6 +6199,13 @@
       "verify_twice": false,
       "day_total_seed": null,
       "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
       "registered_frameworks": [
         "crewai"
       ],
@@ -5069,7 +6261,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "MTXG_aCSIzp56M8xQKFOpi7MoI46lt06zUuoJ8aNeT6bGhwxv59PmfK7wWn6l-QaucprEgb5upemfCR4dSBDBw=="
+              }
             }
           ]
         },
@@ -5093,7 +6292,7 @@
           "time_window": null
         },
         "verification_tier": "tier_1",
-        "entropy": "nonce:0000000000000000000000000000002a",
+        "entropy": "nonce:0000000000000000000000000000002d",
         "ttl": 300,
         "issued_at": "2026-09-25T12:00:00Z",
         "expires_at": "2026-09-25T12:05:00Z",
@@ -5102,7 +6301,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "6Cj__YYQCzq-dPSuiykC7I8vcrzxoyIhvxlLMApdRTb7PvGCez-LY5wDQ7bilejAWXPCm0_IkpWBi_bHKedDBg=="
+          "proof_value": "nwNet6yNisQXy_cSXJrJCmfbcfkaxPcnDlMtxilcFUNmq7xaI25qESVSPJD3wtM8i3k7GBOlJW49tBZu-J8PAg=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -5189,7 +6388,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "BYBFKJ_W5GVE3m6ip4L9W09HxDBlk1ohrFrpkM75eRmwAGq90FxfYT128puO2Uf8sBqPZy6VO-Oc0J2euZ7CDQ=="
+              }
             }
           ]
         },
@@ -5213,7 +6419,7 @@
           "time_window": null
         },
         "verification_tier": "tier_1",
-        "entropy": "nonce:0000000000000000000000000000002b",
+        "entropy": "nonce:0000000000000000000000000000002e",
         "ttl": 300,
         "issued_at": "2026-09-25T12:00:00Z",
         "expires_at": "2026-09-25T12:05:00Z",
@@ -5222,7 +6428,7 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "XsASotO2eVqjtwEiWBPDcAeIV1Iz0P7FQFq6B5Aw6ZNg5TlYytRSdWGgQpGjHRdFDS6GgUi_DSndqC8QiQfCAA=="
+          "proof_value": "49xe--jOoQcpBZR3GS0vU8xP-MoO4-pcB-XMTl9r8AF2g4z-Mpku8-AyaipTzxPjWFklIKrtJyOot_wX8sBhBw=="
         }
       },
       "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
@@ -5309,7 +6515,14 @@
                 "time_window": null
               },
               "granted_at": "2026-09-24T12:00:00Z",
-              "expires_at": null
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "N4AmzcnmMIyoEV8fAIfbEOBR37m-8p4WATbP6YBuZWXlXbi_341UlIU8SxNwmGOAxSm9tIdYiEhdxj-2STQVCQ=="
+              }
             }
           ]
         },
@@ -5344,13 +6557,13 @@
           "created": "2026-09-25T12:00:00Z",
           "verification_method": "did:web:acme.com#keys-1",
           "proof_purpose": "assertionMethod",
-          "proof_value": "1kA5yMzi_h4sEgvj0a7uP6lzzMps5jgFeJbLHpL0z9ZoCEg_6PSyNbmrOkxNAnFdjvc9EiV2MGyp0o3b3MNgDQ=="
+          "proof_value": "And2lQR_gwagrpIqsrEJ0bush-GQIFZZIb0q8G6hCzT_VYS7sSxHVUFSaKi_lg4dSByK9Twq0hTGTxfRRplKBQ=="
         }
       },
       "exclude": [
         "proof"
       ],
-      "canonical_payload_hex": "7b2240636f6e74657874223a2268747470733a2f2f637573746f732e70726f746f636f6c2f7631222c224074797065223a22437573746f73456e76656c6f7065222c226167656e74223a7b226174746573746174696f6e223a7b226275696c645f68617368223a6e756c6c2c226672616d65776f726b5f6964223a6e756c6c2c226d6574686f64223a2273656c665f7265706f72746564222c2272656769737472795f7369676e6174757265223a6e756c6c2c2273797374656d5f70726f6d70745f68617368223a6e756c6c7d2c226964223a226469643a7765623a61636d652e636f6d3a6167656e74733a626f74222c2272756e74696d65223a22637573746f732d73646b2f312e302e30222c2276657273696f6e223a22312e302e30227d2c22626f756e646172696573223a7b22616c6c6f7765645f616374696f6e73223a5b2272656164225d2c2261737365745f636c6173736573223a5b5d2c2264656e6965645f616374696f6e73223a5b5d2c2267656f5f7265737472696374696f6e223a6e756c6c2c226d6f6e65746172795f6c696d6974223a7b2263757272656e6379223a22555344222c227065725f646179223a302c227065725f7472616e73616374696f6e223a307d2c2274696d655f77696e646f77223a6e756c6c7d2c22656e74726f7079223a226e6f6e63653a3030303030303030303030303030303030303030303030303030303030303030222c22657870697265735f6174223a22323032362d30392d32355431323a30353a30305a222c22696e74656e74223a7b22616374696f6e223a2272656164222c22706172616d6574657273223a7b22616d6f756e74223a3530307d2c22746172676574223a2278227d2c226973737565645f6174223a22323032362d30392d32355431323a30303a30305a222c227072696e636970616c223a7b2264656c65676174696f6e5f636861696e223a5b7b22626f756e646172696573223a7b22616c6c6f7765645f616374696f6e73223a5b2272656164225d2c2261737365745f636c6173736573223a5b5d2c2264656e6965645f616374696f6e73223a5b5d2c2267656f5f7265737472696374696f6e223a6e756c6c2c226d6f6e65746172795f6c696d6974223a7b2263757272656e6379223a22555344222c227065725f646179223a302c227065725f7472616e73616374696f6e223a307d2c2274696d655f77696e646f77223a6e756c6c7d2c22626f756e646172795f6d6f6e6f746f6e6963697479223a747275652c22657870697265735f6174223a6e756c6c2c2266726f6d223a226469643a7765623a61636d652e636f6d222c226772616e7465645f6174223a22323032362d30392d32345431323a30303a30305a222c2273636f7065223a2264656661756c74222c22746f223a226469643a7765623a61636d652e636f6d3a6167656e74733a626f74227d5d2c226964223a226469643a7765623a61636d652e636f6d222c2274797065223a226f7267616e697a6174696f6e227d2c2270726f746f636f6c5f76657273696f6e223a22312e302e30222c2274746c223a3330302c22766572696669636174696f6e5f74696572223a22746965725f30227d"
+      "canonical_payload_hex": "7b2240636f6e74657874223a2268747470733a2f2f637573746f732e70726f746f636f6c2f7631222c224074797065223a22437573746f73456e76656c6f7065222c226167656e74223a7b226174746573746174696f6e223a7b226275696c645f68617368223a6e756c6c2c226672616d65776f726b5f6964223a6e756c6c2c226d6574686f64223a2273656c665f7265706f72746564222c2272656769737472795f7369676e6174757265223a6e756c6c2c2273797374656d5f70726f6d70745f68617368223a6e756c6c7d2c226964223a226469643a7765623a61636d652e636f6d3a6167656e74733a626f74222c2272756e74696d65223a22637573746f732d73646b2f312e302e30222c2276657273696f6e223a22312e302e30227d2c22626f756e646172696573223a7b22616c6c6f7765645f616374696f6e73223a5b2272656164225d2c2261737365745f636c6173736573223a5b5d2c2264656e6965645f616374696f6e73223a5b5d2c2267656f5f7265737472696374696f6e223a6e756c6c2c226d6f6e65746172795f6c696d6974223a7b2263757272656e6379223a22555344222c227065725f646179223a302c227065725f7472616e73616374696f6e223a307d2c2274696d655f77696e646f77223a6e756c6c7d2c22656e74726f7079223a226e6f6e63653a3030303030303030303030303030303030303030303030303030303030303030222c22657870697265735f6174223a22323032362d30392d32355431323a30353a30305a222c22696e74656e74223a7b22616374696f6e223a2272656164222c22706172616d6574657273223a7b22616d6f756e74223a3530307d2c22746172676574223a2278227d2c226973737565645f6174223a22323032362d30392d32355431323a30303a30305a222c227072696e636970616c223a7b2264656c65676174696f6e5f636861696e223a5b7b22626f756e646172696573223a7b22616c6c6f7765645f616374696f6e73223a5b2272656164225d2c2261737365745f636c6173736573223a5b5d2c2264656e6965645f616374696f6e73223a5b5d2c2267656f5f7265737472696374696f6e223a6e756c6c2c226d6f6e65746172795f6c696d6974223a7b2263757272656e6379223a22555344222c227065725f646179223a302c227065725f7472616e73616374696f6e223a307d2c2274696d655f77696e646f77223a6e756c6c7d2c22626f756e646172795f6d6f6e6f746f6e6963697479223a747275652c22657870697265735f6174223a6e756c6c2c2266726f6d223a226469643a7765623a61636d652e636f6d222c226772616e7465645f6174223a22323032362d30392d32345431323a30303a30305a222c2270726f6f66223a7b2263726561746564223a22323032362d30392d32355431323a30303a30305a222c2270726f6f665f707572706f7365223a22617373657274696f6e4d6574686f64222c2270726f6f665f76616c7565223a224e34416d7a636e6d4d49796f4556386641496662454f425233376d2d3870345741546250365942755a57586c5862695f333431556c49553853784e776d474f4178536d397449645969456864786a2d325354515643513d3d222c2274797065223a22456432353531395369676e617475726532303230222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a61636d652e636f6d236b6579732d31227d2c2273636f7065223a2264656661756c74222c22746f223a226469643a7765623a61636d652e636f6d3a6167656e74733a626f74227d5d2c226964223a226469643a7765623a61636d652e636f6d222c2274797065223a226f7267616e697a6174696f6e227d2c2270726f746f636f6c5f76657273696f6e223a22312e302e30222c2274746c223a3330302c22766572696669636174696f6e5f74696572223a22746965725f30227d"
     },
     {
       "id": "K02",

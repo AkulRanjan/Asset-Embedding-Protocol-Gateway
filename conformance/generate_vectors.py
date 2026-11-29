@@ -29,6 +29,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from custos_protocol.canonical import canonical_bytes
 from custos_protocol.crypto import hmac_sign, public_key_to_b64
+from custos_protocol.delegation import sign_delegation
 from custos_protocol.envelope import sign_envelope
 from custos_protocol.models import (
     Action,
@@ -55,9 +56,25 @@ T_EXPIRED = datetime(2020, 1, 1, tzinfo=timezone.utc)
 _SEED_AGENT_1 = bytes.fromhex("aa" * 32)
 _SEED_AGENT_2 = bytes.fromhex("bb" * 32)
 _HMAC_KEY = bytes.fromhex("cc" * 32)
+_SEED_MID = bytes.fromhex("dd" * 32)
+_SEED_PRINCIPAL = bytes.fromhex("ee" * 32)
 
 _KEY_AGENT_1 = Ed25519PrivateKey.from_private_bytes(_SEED_AGENT_1)
 _KEY_AGENT_2 = Ed25519PrivateKey.from_private_bytes(_SEED_AGENT_2)
+_KEY_MID = Ed25519PrivateKey.from_private_bytes(_SEED_MID)
+_KEY_PRINCIPAL = Ed25519PrivateKey.from_private_bytes(_SEED_PRINCIPAL)
+
+# What a verifier pins out of band. Every pipeline vector carries the same pins: the
+# principal is the only root of authority; mid and leaf are registered agents.
+_PRINCIPAL_PINS = {"did:web:acme.com": public_key_to_b64(_KEY_PRINCIPAL.public_key())}
+_AGENT_PINS = {
+    "did:web:acme.com:agents:mid": public_key_to_b64(_KEY_MID.public_key()),
+    "did:web:acme.com:agents:leaf": public_key_to_b64(_KEY_AGENT_1.public_key()),
+}
+
+
+def _grant(link: DelegationLink, grantor_key: Ed25519PrivateKey) -> DelegationLink:
+    return sign_delegation(link, grantor_key, now=T_NOW)
 
 _nonce_counter = [0]
 
@@ -89,7 +106,8 @@ def _passport(
     )
     agent = AgentIdentity(id=agent_id, attestation=attestation)
     principal = Principal(id=principal_id, delegation_chain=[
-        DelegationLink(from_id=principal_id, to_id=agent_id, boundaries=boundaries, granted_at=T_NOW - timedelta(days=1)),
+        _grant(DelegationLink(from_id=principal_id, to_id=agent_id, boundaries=boundaries,
+                              granted_at=T_NOW - timedelta(days=1)), _KEY_PRINCIPAL),
     ] if principal_id != agent_id else [])
     return AgentPassport(agent, principal, boundaries, public_key, private_key)
 
@@ -169,6 +187,7 @@ def _add(
         "verify_twice": verify_twice,
         "day_total_seed": day_total_seed,
         "min_trust_score": min_trust_score,
+        "principal_keys": _PRINCIPAL_PINS, "agent_keys": _AGENT_PINS,
         "expected": {
             "passed": expected_passed, "tier_used": expected_tier, "errors": expected_errors,
         },
@@ -387,7 +406,6 @@ def build_vectors() -> None:
 
     # ---- H: delegation --------------------------------------------------------
     outer_boundaries = _boundaries(allowed_actions=["trade"], monetary_limit=MonetaryLimit(per_transaction=1000))
-    mid_key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex("dd" * 32))
     inner_boundaries = _boundaries(allowed_actions=["trade"], monetary_limit=MonetaryLimit(per_transaction=500))
 
     def _chain_envelope(inner_link_boundaries: Boundaries, *, envelope_boundaries: Boundaries | None = None,
@@ -396,9 +414,10 @@ def build_vectors() -> None:
         mid_id = "did:web:acme.com:agents:mid"
         leaf_id = "did:web:acme.com:agents:leaf"
         chain = [
-            DelegationLink(from_id=principal_id, to_id=mid_id, boundaries=outer_boundaries, granted_at=T_NOW - timedelta(days=2)),
-            DelegationLink(from_id=mid_id, to_id=leaf_id, boundaries=inner_link_boundaries,
-                          granted_at=granted_at, expires_at=link_expires),
+            _grant(DelegationLink(from_id=principal_id, to_id=mid_id, boundaries=outer_boundaries,
+                                  granted_at=T_NOW - timedelta(days=2)), _KEY_PRINCIPAL),
+            _grant(DelegationLink(from_id=mid_id, to_id=leaf_id, boundaries=inner_link_boundaries,
+                                  granted_at=granted_at, expires_at=link_expires), _KEY_MID),
         ]
         agent = AgentIdentity(id=leaf_id)
         principal = Principal(id=principal_id, delegation_chain=chain)
@@ -438,6 +457,40 @@ def build_vectors() -> None:
          envelope=h04, claim=_claim(), observation=_observation(),
          expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E403"])
 
+    def _with_chain(env: CustosEnvelope, chain: list[DelegationLink], **updates) -> CustosEnvelope:
+        principal = env.principal.model_copy(update={"delegation_chain": chain, **updates})
+        return env.model_copy(update={"principal": principal})
+
+    h05_env = _chain_envelope(inner_boundaries)
+    first, second = h05_env.principal.delegation_chain
+    h05 = _sign(_with_chain(h05_env, [first.model_copy(update={"proof": None}), second]), _KEY_AGENT_1)
+    _add("H05", "delegation", "A hop carrying no grantor signature is rejected.",
+         envelope=h05, claim=_claim(), observation=_observation(),
+         expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E403"])
+
+    unlimited = _boundaries(allowed_actions=["trade"])
+    h06_env = _chain_envelope(inner_boundaries)
+    first, second = h06_env.principal.delegation_chain
+    h06 = _sign(_with_chain(h06_env, [first.model_copy(update={"boundaries": unlimited}), second]), _KEY_AGENT_1)
+    _add("H06", "delegation", "A principal's grant edited after signing (limit removed) is rejected.",
+         envelope=h06, claim=_claim(), observation=_observation(),
+         expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E403"])
+
+    leaf_id = "did:web:acme.com:agents:leaf"
+    h07_env = _chain_envelope(inner_boundaries)
+    self_grant = _grant(DelegationLink(from_id=leaf_id, to_id=leaf_id, boundaries=unlimited,
+                                       granted_at=T_NOW - timedelta(days=1)), _KEY_AGENT_1)
+    h07 = _sign(_with_chain(h07_env.model_copy(update={"boundaries": unlimited}), [self_grant], id=leaf_id),
+                _KEY_AGENT_1)
+    _add("H07", "delegation", "A registered agent naming itself principal and granting itself authority is rejected.",
+         envelope=h07, claim=_claim(), observation=_observation(),
+         expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E403"])
+
+    h08 = _sign(_with_chain(h07_env, [], id=leaf_id), _KEY_AGENT_1)
+    _add("H08", "delegation", "A self-sovereign agent (empty chain) that is not a pinned principal is rejected.",
+         envelope=h08, claim=_claim(), observation=_observation(),
+         expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E403"])
+
     # ---- I: trust ---------------------------------------------------------
     i01 = _sign(_chain_envelope(inner_boundaries), _KEY_AGENT_1)
     _add("I01", "trust", "min_trust_score at the default of 0.0 never gates.",
@@ -464,6 +517,7 @@ def build_vectors() -> None:
         "claim": _dump(_claim()), "observation": _dump(_observation()), "now": T_NOW.isoformat(),
         "revocations": [], "hmac_key": None, "verify_twice": False,
         "day_total_seed": None, "min_trust_score": 0.0,
+        "principal_keys": _PRINCIPAL_PINS, "agent_keys": _AGENT_PINS,
         "registered_frameworks": ["crewai"],
         "expected": {"passed": False, "tier_used": "tier_1", "errors": ["CUSTOS-E306"]},
     })
@@ -553,6 +607,8 @@ def main() -> None:
             "keys": {
                 "agent_1": {"seed_hex": _SEED_AGENT_1.hex(), "public_key_b64": public_key_to_b64(_KEY_AGENT_1.public_key())},
                 "agent_2": {"seed_hex": _SEED_AGENT_2.hex(), "public_key_b64": public_key_to_b64(_KEY_AGENT_2.public_key())},
+                "mid": {"seed_hex": _SEED_MID.hex(), "public_key_b64": public_key_to_b64(_KEY_MID.public_key())},
+                "principal": {"seed_hex": _SEED_PRINCIPAL.hex(), "public_key_b64": public_key_to_b64(_KEY_PRINCIPAL.public_key())},
                 "hmac": {"key_hex": _HMAC_KEY.hex()},
             },
             "excluded_codes": {

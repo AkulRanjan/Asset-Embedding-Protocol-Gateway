@@ -21,6 +21,7 @@ from pathlib import Path
 
 from custos_protocol.canonical import canonical_bytes
 from custos_protocol.crypto import b64_to_public_key
+from custos_protocol.delegation import DelegationConfig
 from custos_protocol.models import Claim, CustosEnvelope, Observation
 from custos_protocol.revocation import RevocationStore, SubjectType
 from custos_protocol.trust import TrustEngine
@@ -54,6 +55,11 @@ def _run_pipeline_vector(vector: dict) -> None:
 
     hmac_key = bytes.fromhex(vector["hmac_key"]) if vector.get("hmac_key") else None
 
+    def pins(field: str) -> dict | None:
+        if vector.get(field) is None:
+            return None
+        return {did: b64_to_public_key(key) for did, key in vector[field].items()}
+
     kwargs = dict(
         claim=claim, observation=observation, revocation_store=store, trust_engine=trust_engine,
         min_trust_score=vector.get("min_trust_score", 0.0), hmac_key=hmac_key,
@@ -62,6 +68,7 @@ def _run_pipeline_vector(vector: dict) -> None:
         registered_frameworks=set(vector["registered_frameworks"]) if vector.get("registered_frameworks") else None,
         known_build_hashes=vector.get("known_build_hashes"),
         known_prompt_hashes=vector.get("known_prompt_hashes"),
+        delegation_config=DelegationConfig(principal_keys=pins("principal_keys"), agent_keys=pins("agent_keys")),
         now=now,
     )
 
