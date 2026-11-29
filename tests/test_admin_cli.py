@@ -42,6 +42,25 @@ def test_register_agent_sends_the_admin_key_header_and_body(runner, monkeypatch)
     assert "Registered" in result.output
 
 
+
+def test_register_principal_posts_to_the_principal_registry(runner, monkeypatch):
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["url"] = str(request.url)
+        captured["body"] = json.loads(request.content)
+        return httpx.Response(201, json={"registered": "did:web:acme.com"})
+
+    _install_transport(monkeypatch, handler)
+
+    result = runner.invoke(admin_cli.cli, [
+        "register-principal", "--principal-id", "did:web:acme.com",
+        "--public-key", "abc123", "--admin-key", "secret", "--gateway-url", "https://gw.test",
+    ])
+    assert result.exit_code == 0, result.output
+    assert captured["url"] == "https://gw.test/v1/principals"
+    assert captured["body"] == {"principal_id": "did:web:acme.com", "public_key": "abc123"}
+
 def test_revoke_defaults_to_permanent_revoke(runner, monkeypatch):
     captured = {}
 

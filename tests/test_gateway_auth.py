@@ -23,6 +23,7 @@ def client(monkeypatch):
     server.registry = server.ClaimRegistry()
     server.revocations = server.RevocationStore()
     server.agent_keys = server.AgentKeyRegistry()
+    server.principal_keys = server.AgentKeyRegistry()
     return TestClient(server.app)
 
 
@@ -77,6 +78,18 @@ def test_agent_key_binding_cannot_be_replaced(client):
         original.public_key,
     )
 
+
+
+def test_principal_registration_requires_the_administrator_key_and_is_write_once(client):
+    first = public_key_to_b64(AgentPassport.create(domain="acme.com").public_key)
+    second = public_key_to_b64(AgentPassport.create(domain="acme.com").public_key)
+    body = {"principal_id": "did:web:acme.com", "public_key": first}
+
+    assert client.post("/v1/principals", json=body).status_code == 401
+    assert client.post("/v1/principals", json=body, headers=admin_headers()).status_code == 201
+    replaced = client.post("/v1/principals", json={**body, "public_key": second}, headers=admin_headers())
+    assert replaced.status_code == 409
+    assert public_key_to_b64(server.principal_keys.get("did:web:acme.com")) == first
 
 def test_ephemeral_gateway_key_emits_a_startup_warning(monkeypatch, caplog):
     monkeypatch.setattr(server.config, "PRIVATE_KEY_PATH", None)

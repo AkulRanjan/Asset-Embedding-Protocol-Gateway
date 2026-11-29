@@ -21,7 +21,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from custos_protocol.crypto import public_key_to_b64                 # noqa: E402
+from custos_protocol.crypto import generate_keypair, public_key_to_b64 # noqa: E402
 from custos_protocol.envelope import create_envelope, sign_envelope  # noqa: E402
 from custos_protocol.models import Action                            # noqa: E402
 from custos_protocol.passport import AgentPassport                   # noqa: E402
@@ -29,13 +29,20 @@ from custos_protocol.passport import AgentPassport                   # noqa: E40
 
 def main(base_url: str, admin_key: str) -> None:
     console = Console()
+    # acme.com's own root key. It signs the agent's grant, and the gateway pins its
+    # public half, so the agent cannot rewrite the limits it was given.
+    principal_key, principal_public = generate_keypair()
     passport = AgentPassport.create(
         domain="acme.com", agent_name="treasury-bot",
         allowed_actions=["borrow_against"], monetary_limit_per_txn=100000.0,
-        asset_classes=["treasury"],
+        asset_classes=["treasury"], principal_key=principal_key,
     )
 
     with httpx.Client(base_url=base_url, timeout=10) as client:
+        client.post("/v1/principals", json={
+            "principal_id": passport.principal.id,
+            "public_key": public_key_to_b64(principal_public),
+        }, headers={"X-Custos-Admin-Key": admin_key}).raise_for_status()
         registration = client.post("/v1/agents", json={
             "agent_id": passport.agent.id,
             "public_key": public_key_to_b64(passport.public_key),

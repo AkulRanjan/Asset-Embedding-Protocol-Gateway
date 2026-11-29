@@ -64,6 +64,19 @@ def register_agent_cmd(agent_id: str, public_key: str, gateway_url: str | None, 
     console.print(f"[green]Registered[/green] {response.json()['registered']}")
 
 
+
+@cli.command("register-principal")
+@click.option("--principal-id", required=True, help="e.g. did:web:acme.com")
+@click.option("--public-key", required=True, help="base64url-encoded Ed25519 public key")
+@_gateway_url_option
+@_admin_key_option
+def register_principal_cmd(principal_id: str, public_key: str, gateway_url: str | None, admin_key: str | None) -> None:
+    """Pin a principal's key: the root that must sign every grant to its agents."""
+    url = _gateway_url(gateway_url)
+    response = _request("POST", f"{url}/v1/principals",
+                         admin_key=_admin_key(admin_key), json={"principal_id": principal_id, "public_key": public_key})
+    console.print(f"[green]Registered principal[/green] {response.json()['registered']}")
+
 @cli.command("revoke")
 @click.argument("subject_id")
 @click.option("--subject-type", type=click.Choice(["agent", "issuer"]), default="agent")

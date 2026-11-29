@@ -16,6 +16,7 @@ from pydantic import BaseModel, ValidationError
 from claims import ClaimRegistry
 from custos_protocol.attestation import RecordSigner
 from custos_protocol.crypto import load_private_key
+from custos_protocol.delegation import DelegationConfig
 from custos_protocol.envelope import VALUE_MOVING_ACTIONS, envelope_hash
 from custos_protocol.errors import CustosErrorCode, http_status_for
 from custos_protocol.models import AgentHistory, CustosEnvelope, TrustScore, VerificationTier
@@ -44,6 +45,8 @@ oracle = TreasuryOracle(
 )
 revocations = RevocationStore()
 agent_keys = AgentKeyRegistry()
+# Roots of authority. Separate from agent_keys so a registered agent can never sign a root grant.
+principal_keys = AgentKeyRegistry()
 trust = TrustEngine()
 attestations = AttestationRegistry()
 drift_config = config.load_drift_config()
@@ -111,6 +114,24 @@ async def register_agent(registration: AgentRegistration, _: None = Depends(requ
             detail="An Ed25519 public key is already registered for this agent.",
         ) from exc
     return {"registered": registration.agent_id}
+
+
+class PrincipalRegistration(BaseModel):
+    principal_id: str
+    public_key: str
+
+
+@app.post("/v1/principals", status_code=201)
+async def register_principal(registration: PrincipalRegistration, _: None = Depends(require_admin)) -> dict:
+    """Pins the key that must sign hop 0 of every grant naming this principal."""
+    try:
+        principal_keys.register(registration.principal_id, registration.public_key)
+    except AgentAlreadyRegistered as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An Ed25519 public key is already registered for this principal.",
+        ) from exc
+    return {"registered": registration.principal_id}
 
 
 class FrameworkRegistration(BaseModel):
@@ -229,9 +250,10 @@ async def post_intent(envelope: CustosEnvelope, request: Request):
                      [CustosErrorCode.INVALID_SIGNATURE],
                      f"No registered key for agent {envelope.agent.id}; signature cannot be verified.")
 
-    # Money never moves on Tier 0: the agent declares its own tier, so without this
-    # floor it could skip asset truth by signing tier_0.
-    min_tier = (VerificationTier.TIER_1 if envelope.intent.action in VALUE_MOVING_ACTIONS
+    # Money only moves at Tier 2: the agent declares its own tier, so without this floor
+    # it could skip asset truth (Tier 1) or the signed-grant delegation check (Tier 2),
+    # and its limits would be the ones it wrote for itself.
+    min_tier = (VerificationTier.TIER_2 if envelope.intent.action in VALUE_MOVING_ACTIONS
                 else VerificationTier.TIER_0)
     claim = observation = tenor_error = None
     if (envelope.verification_tier is not VerificationTier.TIER_0
@@ -248,6 +270,7 @@ async def post_intent(envelope: CustosEnvelope, request: Request):
         known_prompt_hashes=attestations.prompt_hashes,
         request_geo=request.headers.get("X-Custos-Geo"),
         clock_skew_seconds=drift_config.clock_skew_seconds,
+        delegation_config=DelegationConfig(principal_keys=principal_keys, agent_keys=agent_keys),
         min_tier=min_tier,
     )
     # An unmapped tenor leaves no observation, so asset truth reports E500 — but only

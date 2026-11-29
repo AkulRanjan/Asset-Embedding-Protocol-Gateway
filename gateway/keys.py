@@ -1,4 +1,5 @@
-"""Agent public-key resolution. Mutable process state, so it lives outside the protocol package."""
+"""Public-key resolution for agents and principals (one registry instance each).
+Mutable process state, so it lives outside the protocol package."""
 
 from __future__ import annotations
 
