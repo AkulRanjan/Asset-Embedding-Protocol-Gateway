@@ -76,7 +76,7 @@ A `CustosEnvelope` is the atomic signed unit:
 ```
 @context, @type, protocol_version
 agent { id, version, runtime, attestation }
-principal { id, delegation_chain[] }
+principal { id, delegation_chain[ { from, to, boundaries, granted_at, expires_at, proof } ] }
 intent { action, target, parameters }
 boundaries { allowed_actions, denied_actions, monetary_limit, asset_classes,
              geo_restriction, time_window }
@@ -84,10 +84,14 @@ verification_tier, entropy (nonce), ttl, issued_at, expires_at
 proof { type, created, verification_method, proof_value }
 ```
 
-The boundary cage travels *inside* the signed envelope. A verifier does not
-need a policy database to know what the agent was allowed to do — the
-agent's own signature attests to its constraints, and tampering with the
-cage invalidates the signature. `Action` is a closed, four-value enum
+The boundary cage travels *inside* the signed envelope, but the agent's own
+signature only proves the agent wrote it. Authority comes from the
+delegation chain: each hop is signed by its grantor, and hop 0 by the
+principal, whose public key the verifier pins out of band (the gateway:
+`POST /v1/principals`). At Tier 2 the envelope's cage must sit inside the
+final signed grant, so an agent can narrow its limits but never widen them —
+tampering with the cage breaks the agent's signature, tampering with a grant
+breaks the grantor's. `Action` is a closed, four-value enum
 (`borrow_against`, `trade`, `redeem`, `read`) — Custos is a narrow-domain
 protocol for a specific class of financial actions, not a generic
 agent-action framework.
@@ -123,8 +127,8 @@ every layer. Step order is API surface, not an implementation detail:
 
 The signer picks `verification_tier` itself, so `verify_intent` takes a
 `min_tier` floor that can raise the tier but never lower it. The gateway sets
-it to Tier 1 for every value-moving action, so an agent can't skip asset truth
-by declaring `tier_0`.
+it to Tier 2 for every value-moving action, so an agent can't skip asset truth
+or the signed-grant check by declaring a lower tier.
 
 Signature is checked **before** replay — an unauthenticated caller must not
 be able to burn a victim's nonce with a forged envelope carrying its nonce.
@@ -159,6 +163,14 @@ operating boundaries must in turn be contained within the final hop's. `0`
 and an empty list both mean "unrestricted" throughout, consistently on both
 sides of a containment check.
 
+Before any of that is trusted, every hop must be **authentic**: its `proof`
+is the grantor's (`from`) Ed25519 signature over the canonical link minus
+`proof` (`sign_delegation`). Hop 0 is checked against
+`DelegationConfig.principal_keys`, later hops against `agent_keys`. The two
+are separate so a registered agent cannot name itself principal and grant
+itself authority. With nothing pinned, every chain fails closed; a
+self-sovereign agent (empty chain) passes only if it is a pinned principal.
+
 ### Trust (`trust.py`)
 
 Tracks a per-agent `AgentHistory` and computes a weighted behavioral score,
@@ -191,6 +203,7 @@ protocol logic itself.
 |---|---|
 | `POST /v1/intent` | Submit a signed envelope; returns a signed `Attestation` or `Denial` |
 | `POST /v1/agents` | Bind an agent id to a public key (admin) |
+| `POST /v1/principals` | Pin a principal's public key — the root every grant must be signed by (admin, write-once) |
 | `POST /v1/frameworks` | Register a known framework id (admin) |
 | `POST /v1/attestations/hashes` | Register a known build/prompt hash (admin) |
 | `POST /v1/revocations` | Revoke or suspend an agent or issuer (admin) |

@@ -8,6 +8,21 @@ this project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Self-declared authority.** An agent's limits travelled in its own envelope and
+  the delegation chain was unsigned, so an agent holding only its own key could
+  rewrite its limits and its principal's grant, re-sign, and get a Tier 2 `ALLOW`
+  for any amount. Every `DelegationLink` now carries its grantor's signature
+  (`sign_delegation`). `check_delegation` verifies hop 0 against a principal key
+  pinned in `DelegationConfig.principal_keys` and later hops against `agent_keys`,
+  and fails closed (`CUSTOS-E403`) when nothing is pinned; a self-sovereign agent
+  must itself be a pinned principal. The gateway adds an admin-only, write-once
+  `POST /v1/principals` (`custos-admin register-principal`) and raises the floor
+  for value-moving actions from Tier 1 to Tier 2, so the signed chain is always
+  checked before money moves. `AgentPassport.create(principal_key=...)`,
+  `custos create-passport/verify --principal-key`, and `delegation_config=` on the
+  shield decorators carry the key through. Conformance vectors regenerated (54;
+  `H05`–`H08` are new).
+
 - **Asset-truth bypass.** An agent could declare `tier_0` on a `borrow_against`,
   `trade` or `redeem` intent and get a signed `ALLOW` with no asset check: an
   under-backed or stale claim passed. `verify_intent` gains `min_tier` (it raises

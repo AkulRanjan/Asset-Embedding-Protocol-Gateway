@@ -62,6 +62,12 @@ there is no model layer to match.
 | 7 | **Datetimes are ISO-8601 with a literal `Z` suffix**, no fractional seconds when `microsecond == 0`, also produced by Pydantic's `mode="json"` | `+00:00` vs. `Z` are the same instant but different bytes. Every timestamp in the protocol is constructed with `.replace(microsecond=0)` specifically so this never needs a fractional-second rule. |
 | 8 | **`None` serializes to `null`, never omitted** | Presence ambiguity — `"expires_at":null` must appear in the bytes; a field silently missing is not the same signed claim as a field explicitly nulled. |
 
+**Signed delegation links.** A `DelegationLink` is signed by its grantor over
+`canonical_bytes(link, exclude={"proof"})` — the same algorithm, applied to the
+link object. Because rule 1 strips only top-level keys, each link's `proof`
+stays inside the envelope's canonical bytes and is covered by the agent's
+envelope signature too.
+
 ## Worked example
 
 Input (a `dict`, as if already dumped from a model with `mode="json",

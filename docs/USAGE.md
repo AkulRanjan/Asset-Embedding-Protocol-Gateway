@@ -36,8 +36,9 @@ submit intents — a browser can't hold a signing key safely).
    execution service.
 4. Custos validates the envelope, resolves the claim, fetches the market
    observation, and evaluates staleness, drift, and backing. A value-moving
-   action (`borrow_against`, `trade`, `redeem`) always runs at least Tier 1,
-   even if the envelope declares `tier_0`; only `read` can skip the market check.
+   action (`borrow_against`, `trade`, `redeem`) always runs at Tier 2 — asset
+   truth plus the signed-grant delegation check — even if the envelope declares
+   a lower tier; only `read` can skip them.
 5. On `ALLOW`, take the returned signed `Attestation` to the downstream
    system, or let Custos proxy it (see below).
 6. On `BLOCK`, stop. Branch on the `CUSTOS-Exxx` code in the signed
@@ -52,7 +53,19 @@ that can't be checked against anything is treated as an invalid signature,
 and Custos fails closed rather than trusting an unverified claim of
 identity.
 
+Limits are only authority if the principal signed them. Register the
+principal's public key once; every grant to its agents must verify against
+it, so an agent holding only its own key cannot widen its limits. A
+value-moving intent whose grant isn't signed by a registered principal
+returns `CUSTOS-E403`.
+
 ```bash
+# Pin the principal's public key (admin-gated, write-once)
+curl -X POST http://127.0.0.1:8000/v1/principals \
+  -H "X-Custos-Admin-Key: $CUSTOS_ADMIN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"principal_id": "did:web:acme.com", "public_key": "<base64url Ed25519 public key>"}'
+
 # Register the agent's public key (admin-gated)
 curl -X POST http://127.0.0.1:8000/v1/agents \
   -H "X-Custos-Admin-Key: $CUSTOS_ADMIN_API_KEY" \
@@ -67,14 +80,17 @@ JSON:
 ```python
 from custos_protocol.passport import AgentPassport
 from custos_protocol.envelope import create_envelope, sign_envelope
+from custos_protocol.crypto import generate_keypair
 from custos_protocol.models import Action
 
+principal_key, principal_public = generate_keypair()  # acme.com's root key; pin principal_public
 passport = AgentPassport.create(
     domain="acme.com", agent_name="treasury-bot",
     allowed_actions=["borrow_against"], monetary_limit_per_txn=100_000.0,
-    asset_classes=["treasury"],
+    asset_classes=["treasury"], principal_key=principal_key,  # signs the grant
 )
 # passport.save("./my-agent") to persist it; register passport.public_key with the gateway
+# In production the principal signs the grant itself: see custos_protocol.delegation.sign_delegation.
 
 envelope = create_envelope(
     passport, Action.BORROW_AGAINST, "TKN-UST-3M-001",
@@ -198,6 +214,13 @@ custos verify -e envelope.json -k ./my-agent/public.pem   # exits 0/1 — CI-fri
 custos inspect ./my-agent
 ```
 
+A Tier 2 envelope (one that moves more than half the per-transaction limit)
+also needs the principal's key on both ends: `--principal-key principal.pem`
+on `create-passport` signs the grant, `--principal-key principal.pub.pem` on
+`verify` pins it. Any Ed25519 PEM works, e.g.
+`openssl genpkey -algorithm ed25519 -out principal.pem` and
+`openssl pkey -in principal.pem -pubout -out principal.pub.pem`.
+
 Entirely offline — no network access, no environment reads. For operations
 against a *live* gateway (registering agents, revoking, checking trust
 scores), use the separate `custos-admin` CLI:
@@ -206,6 +229,7 @@ scores), use the separate `custos-admin` CLI:
 export CUSTOS_GATEWAY_URL=http://127.0.0.1:8000
 export CUSTOS_ADMIN_API_KEY="replace-with-a-long-random-secret"
 
+custos-admin register-principal --principal-id did:web:acme.com --public-key <b64>
 custos-admin register-agent --agent-id did:web:acme.com:agents:treasury-bot --public-key <b64>
 custos-admin revoke did:web:acme.com:agents:treasury-bot --reason "compromised"
 custos-admin trust did:web:acme.com:agents:treasury-bot   # no admin key needed
