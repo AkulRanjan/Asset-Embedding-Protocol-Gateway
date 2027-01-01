@@ -116,7 +116,7 @@ every layer. Step order is API surface, not an implementation detail:
 | 5 | Nonce format | all | `E105` |
 | 5b | Replay (consumes the nonce) | all | `E102` |
 | 6 | Boundaries (accumulates every violation) | all | `E2xx` |
-| 7 | Revocation (fails closed on stale data) | all | `E400`–`E402`, `E405` |
+| 7 | Revocation of the agent, its principal or any grantor in the chain (fails closed on stale data) | all | `E400`–`E402`, `E405` |
 | — | **Tier 0 exits here** | | |
 | 8 | Asset truth | T1, T2 | `E3xx`, `E500`–`E501` |
 | 9 | Attestation (opt-in) | T1, T2 | `E306` |
@@ -129,6 +129,11 @@ The signer picks `verification_tier` itself, so `verify_intent` takes a
 `min_tier` floor that can raise the tier but never lower it. The gateway sets
 it to Tier 2 for every value-moving action, so an agent can't skip asset truth
 or the signed-grant check by declaring a lower tier.
+
+Revoking a principal or an intermediate agent blocks every agent below it, and
+reinstating it restores them. Below Tier 2 the chain is still only the agent's
+own claim, so an agent could omit a revoked grantor there; Tier 2 is where the
+chain must verify, and value-moving actions always run at Tier 2.
 
 Signature is checked **before** replay — an unauthenticated caller must not
 be able to burn a victim's nonce with a forged envelope carrying its nonce.
@@ -239,7 +244,7 @@ modeled on (see each module's docstring for the specific traps closed):
 
 ## Conformance (`conformance/`)
 
-Fixed keys, fixed clock, monotonic nonces: 50 vectors covering every
+Fixed keys, fixed clock, monotonic nonces: 56 vectors covering every
 SDK-reachable error code plus the canonical serialization rules, generated
 by calling `custos_protocol`'s own functions so the vectors and this
 repo's verifier cannot disagree by construction. `run_conformance.py` is a

@@ -208,6 +208,16 @@ def test_revoked_agent_is_blocked(client, agent):
     assert "CUSTOS-E400" in response.json()["errors"]
 
 
+def test_revoking_a_principal_blocks_the_agents_it_granted(client, agent):
+    assert client.post("/v1/intent", json=envelope_json(agent)).status_code == 200
+    assert client.post("/v1/revocations", json={
+        "subject_id": "did:web:acme.com", "subject_type": "agent", "action": "revoke",
+    }, headers=admin_headers()).status_code == 201
+    response = client.post("/v1/intent", json=envelope_json(agent))
+    assert response.status_code == 403
+    assert response.json()["errors"] == ["CUSTOS-E400"]
+
+
 def test_oracle_failure_fails_closed_with_503(client, agent, monkeypatch):
     monkeypatch.setattr(server, "oracle", DeadOracle())
     response = client.post("/v1/intent", json=envelope_json(agent))

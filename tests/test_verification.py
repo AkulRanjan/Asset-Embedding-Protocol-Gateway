@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from custos_protocol.delegation import DelegationConfig
+from custos_protocol.delegation import DelegationConfig, sign_delegation
 from custos_protocol.drift import DriftConfig
 from custos_protocol.envelope import create_envelope, sign_envelope
 from custos_protocol.errors import CustosErrorCode
@@ -14,6 +14,7 @@ from custos_protocol.models import (
     Action,
     CheckOutcome,
     Claim,
+    DelegationLink,
     MonetaryLimit,
     Observation,
     VerificationTier,
@@ -185,6 +186,47 @@ def test_suspended_agent_reports_its_own_code():
     store = RevocationStore()
     store.suspend(passport.agent.id, SubjectType.AGENT, duration_seconds=1800)
     assert CustosErrorCode.AGENT_SUSPENDED in verify(envelope, passport, revocation_store=store).errors
+
+
+PRINCIPAL_ID = "did:web:acme.com"
+MID_ID = "did:web:acme.com:agents:mid"
+
+
+def sub_delegated(**envelope_kw):
+    """principal -> mid -> bot, every hop properly signed and pinned."""
+    passport = holder()
+    root, mid_key = passport.principal.delegation_chain[0], Ed25519PrivateKey.generate()
+    passport.principal.delegation_chain[:] = [
+        sign_delegation(root.model_copy(update={"to_id": MID_ID}), PRINCIPAL_KEY),
+        sign_delegation(DelegationLink(from_id=MID_ID, to_id=passport.agent.id,
+                                       boundaries=root.boundaries, granted_at=root.granted_at), mid_key),
+    ]
+    envelope, _ = signed(passport, **envelope_kw)
+    pinned = DelegationConfig(principal_keys=PINNED.principal_keys, agent_keys={MID_ID: mid_key.public_key()})
+    return envelope, passport, pinned
+
+
+@pytest.mark.parametrize("tier", list(VerificationTier))
+@pytest.mark.parametrize("grantor", [PRINCIPAL_ID, MID_ID])
+def test_revoking_a_grantor_blocks_every_agent_below_it(grantor, tier):
+    envelope, passport, pinned = sub_delegated(tier=tier)
+    store = RevocationStore()
+    store.revoke(grantor, SubjectType.AGENT, reason="compromised")
+    result = verify(envelope, passport, revocation_store=store, delegation_config=pinned)
+    assert result.errors == [CustosErrorCode.AGENT_REVOKED]
+    assert grantor in result.detail
+
+
+def test_suspending_a_grantor_blocks_the_agents_below_it_until_reinstated():
+    store = RevocationStore()
+    store.suspend(MID_ID, SubjectType.AGENT, duration_seconds=1800)
+    envelope, passport, pinned = sub_delegated(tier=VerificationTier.TIER_2)
+    blocked = verify(envelope, passport, revocation_store=store, delegation_config=pinned)
+    assert blocked.errors == [CustosErrorCode.AGENT_SUSPENDED]
+
+    store.reinstate(MID_ID)
+    envelope, passport, pinned = sub_delegated(tier=VerificationTier.TIER_2)
+    assert verify(envelope, passport, revocation_store=store, delegation_config=pinned).passed is True
 
 
 def test_revoked_issuer_blocks_the_transaction():

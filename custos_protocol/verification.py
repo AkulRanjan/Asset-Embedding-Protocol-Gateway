@@ -191,10 +191,14 @@ def verify_intent(
     if revocation.stale:
         return fail_authenticated("revocation", [CustosErrorCode.REVOCATION_STALE],
                     "Revocation data is too stale to rely on; Custos fails closed.")
-    if store.is_revoked(agent_id):
-        code = (CustosErrorCode.AGENT_SUSPENDED if store.is_suspended(agent_id)
-                else CustosErrorCode.AGENT_REVOKED)
-        return fail_authenticated("revocation", [code], f"Agent {agent_id} is not permitted to transact.")
+    # Authority flows down the chain, so a revoked grantor takes every grant below it with it.
+    grantors = [link.from_id for link in envelope.principal.delegation_chain]
+    for subject_id in (agent_id, envelope.principal.id, *grantors):
+        if store.is_revoked(subject_id):
+            code = (CustosErrorCode.AGENT_SUSPENDED if store.is_suspended(subject_id)
+                    else CustosErrorCode.AGENT_REVOKED)
+            return fail_authenticated("revocation", [code], f"Agent {agent_id} is not permitted to transact: "
+                                      f"{subject_id} is revoked or suspended.")
     if claim is not None and store.is_revoked(claim.issuer):
         return fail_authenticated("revocation", [CustosErrorCode.ISSUER_REVOKED],
                     f"Issuer {claim.issuer} has been revoked.")
