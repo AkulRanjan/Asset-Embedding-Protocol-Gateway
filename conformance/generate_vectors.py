@@ -164,6 +164,10 @@ def _dump(model) -> dict:
     return model.model_dump(mode="json", by_alias=True) if model is not None else None
 
 
+def _dump_market(model: Claim | Observation | None) -> dict | None:
+    return model.model_dump(mode="json", exclude_none=True) if model is not None else None
+
+
 VECTORS: list[dict] = []
 
 
@@ -180,7 +184,7 @@ def _add(
         "id": id_, "category": category, "description": description,
         "envelope": _dump(envelope),
         "verify_public_key": public_key_to_b64(verify_key.public_key()),
-        "claim": _dump(claim), "observation": _dump(observation),
+        "claim": _dump_market(claim), "observation": _dump_market(observation),
         "now": now.isoformat(),
         "revocations": revocations or [],
         "hmac_key": _HMAC_KEY.hex() if hmac else None,
@@ -514,7 +518,7 @@ def build_vectors() -> None:
         "id": "J02", "category": "attestation",
         "description": "An unregistered framework is rejected.",
         "envelope": _dump(j01), "verify_public_key": public_key_to_b64(_KEY_AGENT_1.public_key()),
-        "claim": _dump(_claim()), "observation": _dump(_observation()), "now": T_NOW.isoformat(),
+        "claim": _dump_market(_claim()), "observation": _dump_market(_observation()), "now": T_NOW.isoformat(),
         "revocations": [], "hmac_key": None, "verify_twice": False,
         "day_total_seed": None, "min_trust_score": 0.0,
         "principal_keys": _PRINCIPAL_PINS, "agent_keys": _AGENT_PINS,
@@ -529,7 +533,7 @@ def build_vectors() -> None:
         "id": "J03", "category": "attestation",
         "description": "A build_hash mismatch against the registered framework hash is rejected.",
         "envelope": _dump(j03_env), "verify_public_key": public_key_to_b64(_KEY_AGENT_1.public_key()),
-        "claim": _dump(_claim()), "observation": _dump(_observation()), "now": T_NOW.isoformat(),
+        "claim": _dump_market(_claim()), "observation": _dump_market(_observation()), "now": T_NOW.isoformat(),
         "revocations": [], "hmac_key": None, "verify_twice": False,
         "day_total_seed": None, "min_trust_score": 0.0,
         "known_build_hashes": {"langchain": "expected-hash"},
@@ -543,7 +547,7 @@ def build_vectors() -> None:
         "id": "J04", "category": "attestation",
         "description": "A system_prompt_hash mismatch against the registered hash is rejected.",
         "envelope": _dump(j04_env), "verify_public_key": public_key_to_b64(_KEY_AGENT_1.public_key()),
-        "claim": _dump(_claim()), "observation": _dump(_observation()), "now": T_NOW.isoformat(),
+        "claim": _dump_market(_claim()), "observation": _dump_market(_observation()), "now": T_NOW.isoformat(),
         "revocations": [], "hmac_key": None, "verify_twice": False,
         "day_total_seed": None, "min_trust_score": 0.0,
         "known_prompt_hashes": {prompt_holder.agent.id: "expected-prompt"},
@@ -580,6 +584,31 @@ def build_vectors() -> None:
     _add("H09", "delegation", "A hop switching the currency of the limit it was granted is rejected.",
          envelope=h09, claim=_claim(), observation=_observation(),
          expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E403"])
+
+    # ---- G, continued: feeds other than US Treasuries ----
+    gold = {"underlying_tenor": None, "feed": "spot:PAXG-USD", "asset_class": "commodity", "claimed_yield_bps": None}
+    gold_price = _observation(tenor=None, feed="spot:PAXG-USD", dataset="spot", observed_yield_bps=None,
+                              observed_price=Decimal("3500"))
+
+    gold_trader = _passport("did:web:acme.com:agents:trader", "did:web:acme.com", _KEY_AGENT_1,
+                            _boundaries(allowed_actions=["trade"], asset_classes=["commodity"]))
+
+    g10 = _sign(_envelope(gold_trader, Action.TRADE, "TKN-GOLD-001", {"amount": 100}), _KEY_AGENT_1)
+    _add("G10", "asset truth", "A price claim passes when its NAV per token is within threshold of the feed's price.",
+         envelope=g10, observation=gold_price,
+         claim=_claim(**gold, claimed_nav_per_token=Decimal("3530"), claimed_backing_usd=Decimal("353000")),
+         expected_passed=True, expected_tier="tier_1", expected_errors=[])
+
+    g11 = _sign(_envelope(gold_trader, Action.TRADE, "TKN-GOLD-001", {"amount": 100}), _KEY_AGENT_1)
+    _add("G11", "asset truth", "A fully backed claim whose NAV per token is away from the market price is rejected.",
+         envelope=g11, observation=gold_price,
+         claim=_claim(**gold, claimed_nav_per_token=Decimal("3600"), claimed_backing_usd=Decimal("360000")),
+         expected_passed=False, expected_tier="tier_1", expected_errors=["CUSTOS-E301"])
+
+    g12 = _sign(_envelope(trader, Action.TRADE, "TKN-UST-3M-001", {"amount": 100}), _KEY_AGENT_1)
+    _add("G12", "asset truth", "An observation of a different feed than the claim names is not evidence.",
+         envelope=g12, claim=_claim(), observation=_observation(tenor="6M"),
+         expected_passed=False, expected_tier="tier_1", expected_errors=["CUSTOS-E500"])
 
     # ---- K: canonical serialization -----------------------------------------
     k_full = _sign(_envelope(holder, Action.READ, "x", {"amount": 500.0}, tier=VerificationTier.TIER_0,

@@ -1,4 +1,4 @@
-"""Asset truth: is this claim plausible against the live market for its tenor?
+"""Asset truth: is this claim plausible against the live market for its feed?
 
 A pure function of (claim, observation, config). No I/O, no environment reads —
 thresholds arrive as a value object so the layer is testable in isolation.
@@ -9,12 +9,23 @@ private NAV or holdings.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from custos_protocol.errors import CustosErrorCode
 from custos_protocol.models import AssetScores, Claim, Observation
+
+
+@dataclass(frozen=True)
+class FeedRule:
+    """What differs between feeds. `None` falls back to the DriftConfig-wide value."""
+
+    max_age_days: int
+    drift_threshold: float | None = None
+    max_fetch_age_seconds: float | None = None   # for live prices, where a day is far too coarse
+    allow_negative: bool = False
 
 
 @dataclass(frozen=True)
@@ -25,6 +36,11 @@ class DriftConfig:
     max_observation_age_days: int = 4
     zero_yield_abs_tolerance_bps: int = 10
     clock_skew_seconds: int = 5
+    # Keyed by feed prefix ("spot" for "spot:BTC-USD"). A feed without a rule uses the values above.
+    feed_rules: Mapping[str, FeedRule] = field(default_factory=dict)
+
+    def rule_for(self, feed: str) -> FeedRule:
+        return self.feed_rules.get(feed.partition(":")[0]) or FeedRule(self.max_observation_age_days)
 
 
 @dataclass(frozen=True)
@@ -35,14 +51,19 @@ class AssetTruthFailure:
     reference: dict[str, Any] | None = None
 
 
-def _reference(claim: Claim, observation: Observation) -> dict[str, Any]:
-    return {
+def market_reference(claim: Claim, observation: Observation) -> dict[str, Any]:
+    """What the verdict was based on. Decimals become strings so a signed record stays exact."""
+    reference = {
         "source": observation.source,
-        "tenor": observation.tenor,
-        "claimed_yield_bps": claim.claimed_yield_bps,
-        "observed_yield_bps": observation.observed_yield_bps,
+        "feed": observation.market_feed,
         "record_date": observation.record_date.isoformat(),
     }
+    if observation.observed_price is not None:
+        return {**reference, "claimed_nav_per_token": str(claim.claimed_nav_per_token),
+                "observed_price": str(observation.observed_price)}
+    return {**reference, "tenor": observation.market_feed.partition(":")[2],
+            "claimed_yield_bps": claim.claimed_yield_bps,
+            "observed_yield_bps": observation.observed_yield_bps}
 
 
 def check_asset_truth(
@@ -68,14 +89,30 @@ def check_asset_truth(
             "The market oracle could not be reached; Custos fails closed.",
         )
 
-    reference = _reference(claim, observation)
+    feed = claim.market_feed
+    if observation.market_feed != feed or (observation.observed_price is None) != (claim.claimed_yield_bps is not None):
+        return AssetTruthFailure(
+            CustosErrorCode.ORACLE_UNAVAILABLE,
+            f"The observation does not answer for the claim's feed {feed}; Custos fails closed.",
+        )
+
+    reference = market_reference(claim, observation)
+    rule = config.rule_for(feed)
+    drift_threshold = config.drift_threshold if rule.drift_threshold is None else rule.drift_threshold
 
     # 3. The observation itself is too old to be evidence.
     age_days = (now.date() - observation.record_date).days
-    if age_days > config.max_observation_age_days:
+    if age_days > rule.max_age_days:
         return AssetTruthFailure(
             CustosErrorCode.ORACLE_DATA_STALE,
-            f"Market observation is {age_days} days old; maximum is {config.max_observation_age_days}.",
+            f"Market observation is {age_days} days old; maximum is {rule.max_age_days}.",
+            reference=reference,
+        )
+    fetch_age = (now - observation.fetched_at).total_seconds()
+    if rule.max_fetch_age_seconds is not None and fetch_age > rule.max_fetch_age_seconds:
+        return AssetTruthFailure(
+            CustosErrorCode.ORACLE_DATA_STALE,
+            f"Market price is {fetch_age:.0f}s old; maximum is {rule.max_fetch_age_seconds:.0f}s.",
             reference=reference,
         )
 
@@ -103,42 +140,51 @@ def check_asset_truth(
             reference=reference,
         )
 
-    # 6. A negative yield is impossible data. Zero is legal.
-    observed = observation.observed_yield_bps
-    if observed < 0:
-        return AssetTruthFailure(
-            CustosErrorCode.ORACLE_DATA_STALE,
-            f"Market oracle returned a negative yield of {observed} bps.",
-            scores=scores,
-            reference=reference,
-        )
-
-    # 7. Yield drift. Relative drift is undefined at a zero observation, so fall
-    #    back to an absolute basis-point comparison.
-    if observed == 0:
-        drift_value = float(abs(claim.claimed_yield_bps - observed))
-        threshold: float = float(config.zero_yield_abs_tolerance_bps)
-        basis = "absolute"
-        exceeded = drift_value > threshold
-        drift_detail = (
-            f"Claimed yield {claim.claimed_yield_bps} bps differs by {drift_value:.0f} bps "
-            f"from an observed {observation.tenor} yield of 0 bps; tolerance is {threshold:.0f} bps."
-        )
+    # 6-7. Drift from the market. Price and yield claims differ only in what is compared.
+    if observation.observed_price is not None:
+        nav, price = claim.claimed_nav_per_token, observation.observed_price
+        drift_value = float(abs(price - nav) / price)
+        exceeded = drift_value > drift_threshold
+        drift_detail = (f"Claimed NAV per token {nav} diverges {drift_value:.2%} from the observed {feed} "
+                        f"price of {price}; threshold is {drift_threshold:.1%}.")
+        scores = scores.model_copy(update={
+            "price_drift": round(drift_value, 6), "price_drift_threshold": drift_threshold,
+        })
     else:
-        drift_value = abs(observed - claim.claimed_yield_bps) / observed
-        threshold = config.drift_threshold
-        basis = "relative"
-        exceeded = drift_value > threshold
-        drift_detail = (
-            f"Claimed yield {claim.claimed_yield_bps} bps diverges {drift_value:.2%} from observed "
-            f"{observation.tenor} yield of {observed} bps; threshold is {threshold:.1%}."
-        )
+        # A negative yield is impossible data on most feeds. Zero is legal on all of them.
+        observed = observation.observed_yield_bps
+        if observed < 0 and not rule.allow_negative:
+            return AssetTruthFailure(
+                CustosErrorCode.ORACLE_DATA_STALE,
+                f"Market oracle returned a negative yield of {observed} bps.",
+                scores=scores,
+                reference=reference,
+            )
 
-    scores = scores.model_copy(update={
-        "yield_drift": round(drift_value, 6),
-        "yield_drift_threshold": threshold,
-        "yield_drift_basis": basis,
-    })
+        # Relative drift is meaningless at or below zero, so fall back to an
+        # absolute basis-point comparison.
+        if observed <= 0:
+            drift_value = float(abs(claim.claimed_yield_bps - observed))
+            threshold: float = float(config.zero_yield_abs_tolerance_bps)
+            basis = "absolute"
+            drift_detail = (
+                f"Claimed yield {claim.claimed_yield_bps} bps differs by {drift_value:.0f} bps "
+                f"from an observed {feed} yield of {observed} bps; tolerance is {threshold:.0f} bps."
+            )
+        else:
+            drift_value = abs(observed - claim.claimed_yield_bps) / observed
+            threshold = drift_threshold
+            basis = "relative"
+            drift_detail = (
+                f"Claimed yield {claim.claimed_yield_bps} bps diverges {drift_value:.2%} from observed "
+                f"{feed} yield of {observed} bps; threshold is {threshold:.1%}."
+            )
+        exceeded = drift_value > threshold
+        scores = scores.model_copy(update={
+            "yield_drift": round(drift_value, 6),
+            "yield_drift_threshold": threshold,
+            "yield_drift_basis": basis,
+        })
     if exceeded:
         return AssetTruthFailure(
             CustosErrorCode.YIELD_DRIFT_EXCEEDED, drift_detail,

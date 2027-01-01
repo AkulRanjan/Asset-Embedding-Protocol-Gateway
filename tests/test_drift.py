@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from custos_protocol.drift import AssetTruthFailure, DriftConfig, check_asset_truth
+from custos_protocol.drift import AssetTruthFailure, DriftConfig, FeedRule, check_asset_truth
 from custos_protocol.errors import CustosErrorCode
 from custos_protocol.models import AssetScores, Claim, Observation
 
@@ -140,3 +140,68 @@ def test_failure_carries_the_scores_computed_so_far_and_the_market_reference():
 def test_thresholds_come_from_the_config_object_not_the_environment():
     lenient = DriftConfig(drift_threshold=0.50)
     assert isinstance(check_asset_truth(claim(claimed_yield_bps=300), observation(), lenient), AssetScores)
+
+
+# ---- feeds other than US Treasuries -----------------------------------------
+
+LIVE = DriftConfig(feed_rules={"spot": FeedRule(max_age_days=1, drift_threshold=0.01, max_fetch_age_seconds=300)})
+EURO = DriftConfig(feed_rules={"ecb-yc": FeedRule(max_age_days=6, allow_negative=True)})
+
+
+def gold(nav="3500", **overrides) -> Claim:
+    nav = Decimal(nav)
+    return claim(**{"underlying_tenor": None, "feed": "spot:PAXG-USD", "asset_class": "commodity",
+                    "claimed_yield_bps": None, "claimed_nav_per_token": nav,
+                    "claimed_backing_usd": nav * 100, **overrides})
+
+
+def price(value="3500", **overrides) -> Observation:
+    return observation(**{"tenor": None, "feed": "spot:PAXG-USD", "observed_yield_bps": None,
+                          "observed_price": Decimal(value), **overrides})
+
+
+def test_a_price_claim_is_checked_by_its_nav_per_token():
+    result = check_asset_truth(gold("3530"), price("3500"), LIVE)
+    assert isinstance(result, AssetScores)
+    assert result.price_drift == pytest.approx(30 / 3500, abs=1e-6)
+    assert result.price_drift_threshold == 0.01
+    assert result.yield_drift is None and result.backing_ratio == 1.0
+
+
+def test_a_nav_away_from_the_market_price_is_rejected_even_when_fully_backed():
+    result = check_asset_truth(gold("3600"), price("3500"), LIVE)
+    assert code(result) is CustosErrorCode.YIELD_DRIFT_EXCEEDED
+    assert result.reference["observed_price"] == "3500"          # a string: Decimals must survive JSON
+    assert result.reference["claimed_nav_per_token"] == "3600"
+
+
+def test_an_old_live_price_is_rejected_within_the_same_day():
+    old = price(fetched_at=now() - timedelta(seconds=301))
+    assert code(check_asset_truth(gold(), old, LIVE)) is CustosErrorCode.ORACLE_DATA_STALE
+
+
+def test_a_feed_rule_sets_its_own_maximum_age():
+    bund = claim(underlying_tenor=None, feed="ecb-yc:3M")
+    six_days = observation(tenor=None, feed="ecb-yc:3M", record_date=(now() - timedelta(days=6)).date())
+    assert isinstance(check_asset_truth(bund, six_days, EURO), AssetScores)
+    assert code(check_asset_truth(bund, six_days, CONFIG)) is CustosErrorCode.ORACLE_DATA_STALE
+
+
+def test_a_negative_yield_is_data_where_the_feed_allows_it():
+    """Euro area yields were negative for most of 2014-2022."""
+    bund = claim(underlying_tenor=None, feed="ecb-yc:3M", claimed_yield_bps=-55)
+    negative = observation(tenor=None, feed="ecb-yc:3M", observed_yield_bps=-60)
+    result = check_asset_truth(bund, negative, EURO)
+    assert isinstance(result, AssetScores)
+    assert (result.yield_drift, result.yield_drift_basis) == (5, "absolute")
+    far = claim(underlying_tenor=None, feed="ecb-yc:3M", claimed_yield_bps=60)
+    assert code(check_asset_truth(far, negative, EURO)) is CustosErrorCode.YIELD_DRIFT_EXCEEDED
+
+
+def test_an_observation_of_another_feed_is_not_evidence():
+    assert code(check_asset_truth(claim(), observation(tenor="6M"), CONFIG)) is CustosErrorCode.ORACLE_UNAVAILABLE
+
+
+def test_a_yield_cannot_answer_for_a_price():
+    wrong_kind = observation(tenor=None, feed="spot:PAXG-USD")
+    assert code(check_asset_truth(gold(), wrong_kind, LIVE)) is CustosErrorCode.ORACLE_UNAVAILABLE

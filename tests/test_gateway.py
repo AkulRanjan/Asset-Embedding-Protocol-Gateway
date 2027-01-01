@@ -20,20 +20,20 @@ PRINCIPAL_KEY = Ed25519PrivateKey.generate()  # did:web:acme.com, registered by 
 
 
 class FixedOracle:
-    async def get_observation(self, tenor: str) -> Observation:
+    async def get_observation(self, feed: str) -> Observation:
         stamp = datetime.now(timezone.utc)
-        return Observation(source="test-oracle", tenor=tenor, observed_yield_bps=400,
+        return Observation(source="test-oracle", feed=feed, observed_yield_bps=400,
                            record_date=stamp.date(), fetched_at=stamp)
 
 
 class DeadOracle:
-    async def get_observation(self, tenor: str) -> None:
+    async def get_observation(self, feed: str) -> None:
         return None
 
 
 class NoTenorOracle:
-    async def get_observation(self, tenor: str) -> None:
-        raise UnsupportedTenor(tenor)
+    async def get_observation(self, feed: str) -> None:
+        raise UnsupportedTenor(feed)
 
 
 @pytest.fixture
@@ -435,3 +435,22 @@ def test_a_nan_amount_cannot_switch_off_the_daily_limit(client, agent):
 
 def test_the_attestation_names_the_currency_it_approved(client, agent):
     assert client.post("/v1/intent", json=envelope_json(agent)).json()["currency"] == "USD"
+
+
+def test_a_price_backed_asset_is_attested_against_its_feed(client, agent, monkeypatch):
+    class GoldOracle:
+        async def get_observation(self, feed: str) -> Observation:
+            stamp = datetime.now(timezone.utc)
+            return Observation(source="test-oracle", feed=feed, observed_price="3500.25",
+                               record_date=stamp.date(), fetched_at=stamp)
+
+    monkeypatch.setattr(server, "oracle", GoldOracle())
+    treasury = server.registry.get_claim("TKN-UST-3M-001")
+    server.registry.update_claim(treasury.asset_id, underlying_tenor=None, feed="spot:PAXG-USD",
+                                 claimed_yield_bps=None, claimed_nav_per_token="3500",
+                                 claimed_backing_usd="35000000000")
+    body = client.post("/v1/intent", json=envelope_json(agent)).json()
+    assert body["verdict"] == "ALLOW"
+    assert body["reference"]["feed"] == "spot:PAXG-USD"
+    assert body["reference"]["observed_price"] == "3500.25"
+    assert verify_record(body, b64_to_public_key(client.get("/v1/pubkey").json()["public_key"]))

@@ -6,6 +6,18 @@ this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Market feeds other than US Treasuries.** A claim names a `feed` (or an
+  `underlying_tenor`, still shorthand for `ust:<tenor>`), and may be a price claim
+  whose NAV per token is checked against the feed's price. `DriftConfig.feed_rules`
+  sets each feed's maximum age, tolerance and whether negative yields are legal.
+  `oracle.OracleRouter` picks the adapter from the feed's prefix. An observation of
+  a different feed now fails closed (`E500`). The envelope format and the 30 error
+  codes are unchanged. Signed `reference` objects gain `feed`. **An oracle object
+  passed to `gateway.server` now receives `ust:3M`, not `3M`.** Conformance vectors
+  `G10`–`G12` are new (62 total).
+
 ### Fixed
 
 - **Spending limits could be skipped.** Four ways, all closed: (1) a `NaN` amount
@@ -17,7 +29,7 @@ this project uses [Semantic Versioning](https://semver.org/).
   (`E403`). (4) `@protect` on a function taking `**kwargs` hid the amount from the
   limits. Attestations now carry `currency`, and `demo/mock_lender.py` checks it.
   **Callers that omitted `amount` on `borrow_against`, `trade` or `redeem` are now
-  blocked.** Conformance vectors `D02`, `E09` and `H09` are new (59 total).
+  blocked.** Conformance vectors `D02`, `E09` and `H09` are new.
 
 - **Revocation stopped at the acting agent.** Revoking or suspending a principal
   or an intermediate agent left every agent it had delegated to still able to get

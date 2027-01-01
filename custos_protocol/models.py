@@ -215,16 +215,30 @@ class CustosEnvelope(BaseModel):
         return self
 
 
+def _market_feed(tenor: str | None, feed: str | None) -> str:
+    """A bare tenor is shorthand for a US Treasury feed."""
+    if (tenor is None) == (feed is None):
+        raise ValueError("name exactly one of a Treasury tenor or a feed")
+    return f"ust:{tenor}" if feed is None else feed
+
+
 class Claim(BaseModel):
+    """With `claimed_yield_bps`, the yield is checked against the feed. Without it, the
+    feed is a price and `claimed_nav_per_token` is what gets checked.
+
+    shortcut: one token is one unit of the feed (1 oz, 1 BTC); add a units_per_token
+    field when an asset needs fractions, such as a 1 g gold token."""
+
     model_config = ConfigDict(extra="forbid")
     asset_id: str
     issuer: str
-    underlying_tenor: str
+    underlying_tenor: str | None = None
+    feed: str | None = None               # e.g. "ecb-fx:EURUSD"; instead of underlying_tenor
     asset_class: str = "treasury"
     claimed_nav_per_token: Decimal = Field(gt=0)
-    claimed_backing_usd: Decimal = Field(ge=0)
+    claimed_backing_usd: Decimal = Field(ge=0)   # in the NAV's currency, whatever that is
     tokens_outstanding: Decimal = Field(gt=0)
-    claimed_yield_bps: int = Field(ge=0)
+    claimed_yield_bps: int | None = None
     last_attested_at: datetime
     chain: str
     contract_address: str
@@ -235,15 +249,40 @@ class Claim(BaseModel):
         """Seed data is written naive; assume UTC rather than reject."""
         return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
+    @property
+    def market_feed(self) -> str:
+        return _market_feed(self.underlying_tenor, self.feed)
+
+    @model_validator(mode="after")
+    def _treasuries_state_a_yield(self) -> "Claim":
+        if self.market_feed.startswith("ust:") and (self.claimed_yield_bps is None or self.claimed_yield_bps < 0):
+            raise ValueError("a Treasury claim must state a non-negative claimed_yield_bps")
+        return self
+
 
 class Observation(BaseModel):
+    """Either a yield or a price, from exactly one feed."""
+
     source: str
     dataset: str = "daily_treasury_yield_curve"
-    tenor: str
-    observed_yield_bps: int
+    tenor: str | None = None
+    feed: str | None = None
+    observed_yield_bps: int | None = None
+    observed_price: Decimal | None = Field(default=None, gt=0)
     record_date: date
     fetched_at: datetime
     cache_hit: bool = False
+
+    @property
+    def market_feed(self) -> str:
+        return _market_feed(self.tenor, self.feed)
+
+    @model_validator(mode="after")
+    def _one_feed_one_value(self) -> "Observation":
+        self.market_feed   # raises unless exactly one is named
+        if (self.observed_yield_bps is None) == (self.observed_price is None):
+            raise ValueError("an observation is either a yield or a price")
+        return self
 
 
 class AssetScores(BaseModel):
@@ -252,6 +291,8 @@ class AssetScores(BaseModel):
     yield_drift: float | None = None
     yield_drift_threshold: float | None = None
     yield_drift_basis: str | None = None      # "relative" | "absolute"
+    price_drift: float | None = None
+    price_drift_threshold: float | None = None
     backing_ratio: float | None = None
     backing_ratio_floor: float | None = None
 

@@ -52,7 +52,7 @@
     async function synchronize(){
       status.textContent='Fetching live Treasury yield and synchronizing demo claims…'; dot.className='dot';
       try{const r=await fetch('/v1/demo/sync',{method:'POST'}),data=await r.json();show(data);if(!r.ok)throw new Error(data.detail||data.error);
-        const obs=data.observations['3M'];document.getElementById('yield').textContent=(obs.observed_yield_bps/100).toFixed(2)+'%';document.getElementById('yieldMeta').textContent=`${obs.tenor} Treasury yield • record ${obs.record_date} • ${obs.cache_hit?'cached':'live fetch'}`;
+        const obs=data.observations['ust:3M'];document.getElementById('yield').textContent=(obs.observed_yield_bps/100).toFixed(2)+'%';document.getElementById('yieldMeta').textContent=`3M Treasury yield • record ${obs.record_date} • ${obs.cache_hit?'cached':'live fetch'}`;
         setState(true,'Live market reference synchronized. Ready to attest.');document.getElementById('notice').textContent=data.notice;
       }catch(e){setState(false,'Live market unavailable — Custos will fail closed.');document.getElementById('notice').textContent='No demo claim was synchronized. Try again when the Treasury feed is reachable.';show({error:String(e)})}}
     async function inspect(){const id=document.getElementById('asset').value;

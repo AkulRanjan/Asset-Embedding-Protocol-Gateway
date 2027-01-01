@@ -28,6 +28,7 @@ from gateway.attestations import AttestationRegistry
 from gateway.auth import require_admin
 from gateway.keys import AgentAlreadyRegistered, AgentKeyRegistry
 from gateway.proxy import forward, is_allowed
+from oracle.router import OracleRouter
 from oracle.treasury import TreasuryOracle, UnsupportedTenor
 
 app = FastAPI(
@@ -39,10 +40,12 @@ app = FastAPI(
 logger = logging.getLogger(__name__)
 
 registry = ClaimRegistry()
-oracle = TreasuryOracle(
-    timeout_seconds=config.ORACLE_TIMEOUT_SECONDS,
-    cache_ttl_seconds=config.ORACLE_CACHE_TTL_SECONDS,
-)
+oracle = OracleRouter({
+    "ust": TreasuryOracle(
+        timeout_seconds=config.ORACLE_TIMEOUT_SECONDS,
+        cache_ttl_seconds=config.ORACLE_CACHE_TTL_SECONDS,
+    ),
+})
 revocations = RevocationStore()
 agent_keys = AgentKeyRegistry()
 # Roots of authority. Separate from agent_keys so a registered agent can never sign a root grant.
@@ -216,12 +219,12 @@ async def get_trust_score(agent_id: str) -> dict:
 
 
 async def _resolve(envelope: CustosEnvelope):
-    """Returns (claim, observation, tenor_error)."""
+    """Returns (claim, observation, feed_error)."""
     claim = registry.get_claim(envelope.intent.target)
     if claim is None:
         return None, None, None
     try:
-        observation = await oracle.get_observation(claim.underlying_tenor)
+        observation = await oracle.get_observation(claim.market_feed)
     except UnsupportedTenor:
         return claim, None, CustosErrorCode.TENOR_UNSUPPORTED
     return claim, observation, None
@@ -255,10 +258,10 @@ async def post_intent(envelope: CustosEnvelope, request: Request):
     # and its limits would be the ones it wrote for itself.
     min_tier = (VerificationTier.TIER_2 if envelope.intent.action in VALUE_MOVING_ACTIONS
                 else VerificationTier.TIER_0)
-    claim = observation = tenor_error = None
+    claim = observation = feed_error = None
     if (envelope.verification_tier is not VerificationTier.TIER_0
             or min_tier is not VerificationTier.TIER_0):
-        claim, observation, tenor_error = await _resolve(envelope)
+        claim, observation, feed_error = await _resolve(envelope)
 
     result = verify_intent(
         envelope, public_key,
@@ -273,12 +276,12 @@ async def post_intent(envelope: CustosEnvelope, request: Request):
         delegation_config=DelegationConfig(principal_keys=principal_keys, agent_keys=agent_keys),
         min_tier=min_tier,
     )
-    # An unmapped tenor leaves no observation, so asset truth reports E500 — but only
+    # An unsupported feed leaves no observation, so asset truth reports E500 — but only
     # after signature, replay, boundaries and revocation have passed. Name the real cause.
-    if tenor_error is not None and result.errors == [CustosErrorCode.ORACLE_UNAVAILABLE]:
+    if feed_error is not None and result.errors == [CustosErrorCode.ORACLE_UNAVAILABLE]:
         result = result.model_copy(update={
-            "errors": [tenor_error],
-            "detail": f"Tenor {claim.underlying_tenor} has no yield-curve mapping.",
+            "errors": [feed_error],
+            "detail": f"This gateway does not support the market feed {claim.market_feed}.",
         })
     _log_decision(started=started, agent_id=envelope.agent.id, asset_id=envelope.intent.target,
                   tier=result.tier_used.value, verdict="ALLOW" if result.passed else "BLOCK",
@@ -330,7 +333,7 @@ async def get_asset(asset_id: str):
         return _deny("", "diagnostic", asset_id, [CustosErrorCode.UNKNOWN_ASSET],
                      "The requested asset is not present in the claim registry.")
     try:
-        observation = await oracle.get_observation(claim.underlying_tenor)
+        observation = await oracle.get_observation(claim.market_feed)
     except UnsupportedTenor:
         observation = None
 
@@ -352,7 +355,7 @@ async def get_public_key():
 @app.get("/v1/health", response_model=None)
 async def health():
     try:
-        observation = await oracle.get_observation("3M")
+        observation = await oracle.get_observation("ust:3M")
     except UnsupportedTenor:  # pragma: no cover - impossible unless the map changes
         observation = None
     ok = observation is not None
@@ -378,18 +381,18 @@ demo_router = APIRouter()
 async def sync_live_demo_claims(_: None = Depends(require_admin)):
     """Align simulated demo claims to current observations. Never touches a real source of truth."""
     observations: dict[str, Any] = {}
-    for tenor in {claim.underlying_tenor for claim in registry.list_claims()}:
+    for feed in {claim.market_feed for claim in registry.list_claims()}:
         try:
-            observation = await oracle.get_observation(tenor)
+            observation = await oracle.get_observation(feed)
         except UnsupportedTenor:
             return _render({"errors": [CustosErrorCode.TENOR_UNSUPPORTED.value]}, 422)
         if observation is None:
             return _render({"errors": [CustosErrorCode.ORACLE_UNAVAILABLE.value]}, 503)
-        observations[tenor] = observation
+        observations[feed] = observation
 
     updated = []
     for claim in registry.list_claims():
-        observed = observations[claim.underlying_tenor].observed_yield_bps
+        observed = observations[claim.market_feed].observed_yield_bps
         if claim.asset_id == "TKN-UST-3M-003":
             yield_bps = max(1, observed - max(40, round(observed * 0.04)))
         else:
