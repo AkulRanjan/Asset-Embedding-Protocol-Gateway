@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +30,9 @@ from gateway.attestations import AttestationRegistry
 from gateway.auth import require_admin
 from gateway.keys import AgentAlreadyRegistered, AgentKeyRegistry
 from gateway.proxy import forward, is_allowed
+from oracle.ecb import EcbFxOracle, EcbYieldOracle
 from oracle.router import OracleRouter
+from oracle.spot import SpotOracle
 from oracle.treasury import TreasuryOracle, UnsupportedTenor
 
 app = FastAPI(
@@ -45,6 +49,9 @@ oracle = OracleRouter({
         timeout_seconds=config.ORACLE_TIMEOUT_SECONDS,
         cache_ttl_seconds=config.ORACLE_CACHE_TTL_SECONDS,
     ),
+    "ecb-yc": EcbYieldOracle(timeout_seconds=config.ORACLE_TIMEOUT_SECONDS),
+    "ecb-fx": EcbFxOracle(timeout_seconds=config.ORACLE_TIMEOUT_SECONDS),
+    "spot": SpotOracle(timeout_seconds=config.ORACLE_TIMEOUT_SECONDS),
 })
 revocations = RevocationStore()
 agent_keys = AgentKeyRegistry()
@@ -380,26 +387,27 @@ demo_router = APIRouter()
 @demo_router.post("/v1/demo/sync", response_model=None)
 async def sync_live_demo_claims(_: None = Depends(require_admin)):
     """Align simulated demo claims to current observations. Never touches a real source of truth."""
-    observations: dict[str, Any] = {}
-    for feed in {claim.market_feed for claim in registry.list_claims()}:
-        try:
-            observation = await oracle.get_observation(feed)
-        except UnsupportedTenor:
-            return _render({"errors": [CustosErrorCode.TENOR_UNSUPPORTED.value]}, 422)
-        if observation is None:
-            return _render({"errors": [CustosErrorCode.ORACLE_UNAVAILABLE.value]}, 503)
-        observations[feed] = observation
+    feeds = sorted({claim.market_feed for claim in registry.list_claims()})
+    try:
+        observations = dict(zip(feeds, await asyncio.gather(*map(oracle.get_observation, feeds))))
+    except UnsupportedTenor:
+        return _render({"errors": [CustosErrorCode.TENOR_UNSUPPORTED.value]}, 422)
+    if None in observations.values():
+        return _render({"errors": [CustosErrorCode.ORACLE_UNAVAILABLE.value]}, 503)
 
     updated = []
     for claim in registry.list_claims():
-        observed = observations[claim.market_feed].observed_yield_bps
-        if claim.asset_id == "TKN-UST-3M-003":
-            yield_bps = max(1, observed - max(40, round(observed * 0.04)))
+        price = observations[claim.market_feed].observed_price
+        if price is not None:
+            nav = price * Decimal("1.07") if claim.asset_id == "TKN-GOLD-002" else price
+            changes = {"claimed_nav_per_token": nav, "claimed_backing_usd": nav * claim.tokens_outstanding}
         else:
-            yield_bps = observed
-        synced = registry.update_claim(claim.asset_id, claimed_yield_bps=yield_bps)
-        if synced:
-            updated.append({"asset_id": synced.asset_id, "claimed_yield_bps": synced.claimed_yield_bps})
+            observed = observations[claim.market_feed].observed_yield_bps
+            if claim.asset_id == "TKN-UST-3M-003":
+                observed = max(1, observed - max(40, round(observed * 0.04)))
+            changes = {"claimed_yield_bps": observed}
+        if registry.update_claim(claim.asset_id, **changes):
+            updated.append({"asset_id": claim.asset_id, **changes})
 
     return _render({
         "mode": "live-market-demo",

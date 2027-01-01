@@ -8,6 +8,11 @@ this project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Euro, currency, gold and crypto feeds**, none of which needs an API key:
+  `ecb-yc:` (euro area government yields), `ecb-fx:` (reference rates) and `spot:`
+  (the midpoint of Coinbase and Kraken, which must agree within 1%). Each has its
+  own age limit and tolerance in `custos_protocol.drift.FEED_RULES`. Four demo
+  claims cover them.
 - **Market feeds other than US Treasuries.** A claim names a `feed` (or an
   `underlying_tenor`, still shorthand for `ust:<tenor>`), and may be a price claim
   whose NAV per token is checked against the feed's price. `DriftConfig.feed_rules`

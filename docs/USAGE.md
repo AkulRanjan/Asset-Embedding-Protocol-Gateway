@@ -5,7 +5,7 @@ borrows against, trades, or redeems a tokenized asset. It verifies market
 plausibility and claim freshness before a downstream protocol ever sees the
 request.
 
-> Custos checks a claimed yield against a live Treasury market reference. It
+> Custos checks a claimed yield or price against a live market reference. It
 > does not audit an issuer's private NAV, holdings, or legal redemption
 > rights.
 
@@ -106,8 +106,29 @@ attestation is time-limited — don't reuse it past its own `expires_at`.
 
 For a scripted example end to end, see `demo/run_local_demo.py` (in-process,
 deterministic, no server needed) or `demo/run_demo.py` (against a running
-gateway). `run_local_demo.py` prints four outcomes — `CUSTOS-E300` stale,
-`CUSTOS-E301` drifted, `CUSTOS-E302` under-backed, `ALLOW` healthy.
+gateway). `run_local_demo.py` prints eight outcomes: `CUSTOS-E300` stale,
+`CUSTOS-E301` drifted (a yield and a gold price), `CUSTOS-E302` under-backed, and
+`ALLOW` for a healthy Treasury, euro, currency and gold claim.
+
+### Market feeds
+
+A claim names the feed it is checked against:
+
+| Feed | Source | Checked | Oldest accepted | Tolerance |
+|---|---|---|---|---|
+| `ust:3M` (also `1M`…`2Y`) | US Treasury par yield curve | yield | 4 days | 2% |
+| `ecb-yc:3M` (also `6M`…`30Y`) | ECB, AAA euro area government bonds | yield, may be negative | 6 days | 2% |
+| `ecb-fx:EURUSD` (any `EUR` pair the ECB publishes) | ECB reference rates | price | 5 days | 1% |
+| `spot:BTC-USD`, `spot:ETH-USD`, `spot:PAXG-USD` (1 oz gold) | midpoint of Coinbase and Kraken | price | 5 minutes | 2% |
+
+For a price feed, leave out `claimed_yield_bps`; `claimed_nav_per_token` is
+compared with the price, so one token must represent one unit (1 euro, 1 oz).
+A spot price needs both exchanges to answer and agree within 1%. Any other feed
+is `CUSTOS-E304`; a feed that cannot be read is `CUSTOS-E500`. Check each
+provider's terms before commercial use.
+
+To change a feed's rules when embedding the SDK, pass
+`DriftConfig(feed_rules={**FEED_RULES, "spot": FeedRule(...)})`.
 
 ### Independent verification
 
@@ -243,15 +264,15 @@ custos-admin trust did:web:acme.com:agents:treasury-bot   # no admin key needed
 | `CUSTOS_PRIVATE_KEY` | Path to the gateway's Ed25519 signing key PEM | ephemeral demo key |
 | `CUSTOS_MIN_TRUST_SCORE` | Tier 2 trust gate threshold | `0.0` (inert) |
 | `CUSTOS_STALENESS_HOURS` | Claim staleness threshold | `24.0` |
-| `CUSTOS_DRIFT_THRESHOLD` | Relative yield-drift threshold | `0.02` |
+| `CUSTOS_DRIFT_THRESHOLD` | Relative drift threshold, for feeds without their own | `0.02` |
 | `CUSTOS_BACKING_FLOOR` | Minimum backing ratio | `1.0` |
-| `CUSTOS_MAX_OBS_AGE_DAYS` | Maximum market observation age | `4` |
+| `CUSTOS_MAX_OBS_AGE_DAYS` | Maximum age of a US Treasury observation | `4` |
 | `CUSTOS_ZERO_YIELD_TOLERANCE_BPS` | Absolute tolerance at a 0.00% print | `10` |
 | `CUSTOS_CLOCK_SKEW_SECONDS` | Envelope expiry grace window | `5` |
-| `CUSTOS_ORACLE_TIMEOUT` | Treasury feed fetch timeout | `15.0`s |
+| `CUSTOS_ORACLE_TIMEOUT` | Market feed fetch timeout | `15.0`s |
 | `CUSTOS_DOWNSTREAM_TIMEOUT` | Proxy forwarding timeout | `3.0`s |
 | `CUSTOS_DOWNSTREAM_ALLOWLIST` | Comma-separated origins `downstream` may forward to | unset (forwarding off) |
-| `CUSTOS_CACHE_TTL` | Oracle observation cache TTL | `60`s |
+| `CUSTOS_CACHE_TTL` | US Treasury cache TTL (ECB is 1 hour, spot prices 30 s) | `60`s |
 | `CUSTOS_ATTESTATION_TTL` | Signed record validity window | `300`s |
 | `CUSTOS_DEMO_MODE` | Mounts `POST /v1/demo/sync` | unset (route absent) |
 | `CUSTOS_GATEWAY_URL` | `custos-admin`'s target gateway | `http://127.0.0.1:8000` |

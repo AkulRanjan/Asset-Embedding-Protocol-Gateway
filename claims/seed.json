@@ -50,5 +50,54 @@
     "last_attested_offset_hours": -1,
     "chain": "ethereum",
     "contract_address": "0x0000000000000000000000000000000000000004"
+  },
+  {
+    "asset_id": "TKN-EUR-3M-001",
+    "issuer": "Meridian Euro Government Fund",
+    "feed": "ecb-yc:3M",
+    "asset_class": "euro_government",
+    "claimed_nav_per_token": "1.0000",
+    "claimed_backing_usd": "10000000.0000",
+    "tokens_outstanding": "10000000",
+    "claimed_yield_bps": 282,
+    "last_attested_offset_hours": -2,
+    "chain": "ethereum",
+    "contract_address": "0x0000000000000000000000000000000000000005"
+  },
+  {
+    "asset_id": "TKN-EURC-001",
+    "issuer": "Meridian Euro Stablecoin",
+    "feed": "ecb-fx:EURUSD",
+    "asset_class": "fx",
+    "claimed_nav_per_token": "1.0585",
+    "claimed_backing_usd": "10585000.0000",
+    "tokens_outstanding": "10000000",
+    "last_attested_offset_hours": -2,
+    "chain": "ethereum",
+    "contract_address": "0x0000000000000000000000000000000000000006"
+  },
+  {
+    "asset_id": "TKN-GOLD-001",
+    "issuer": "Meridian Gold Trust",
+    "feed": "spot:PAXG-USD",
+    "asset_class": "commodity",
+    "claimed_nav_per_token": "3552.00",
+    "claimed_backing_usd": "35520000000.00",
+    "tokens_outstanding": "10000000",
+    "last_attested_offset_hours": -2,
+    "chain": "ethereum",
+    "contract_address": "0x0000000000000000000000000000000000000007"
+  },
+  {
+    "asset_id": "TKN-GOLD-002",
+    "issuer": "Meridian Gold Trust",
+    "feed": "spot:PAXG-USD",
+    "asset_class": "commodity",
+    "claimed_nav_per_token": "3800.00",
+    "claimed_backing_usd": "38000000000.00",
+    "tokens_outstanding": "10000000",
+    "last_attested_offset_hours": -2,
+    "chain": "ethereum",
+    "contract_address": "0x0000000000000000000000000000000000000008"
   }
 ]

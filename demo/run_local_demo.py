@@ -28,13 +28,19 @@ from demo.verify_attestation import verify                    # noqa: E402
 from gateway import server                                    # noqa: E402
 
 
+PRICES = {"ecb-fx:EURUSD": "1.0585", "spot:PAXG-USD": "3552.00"}
+YIELDS_BPS = {"ecb-yc:3M": 282}   # every other feed is a US Treasury at 4.00%
+
+
 class DemoOracle:
-    """A known-good 4.00% observation, so every presentation has the intended outcomes."""
+    """Fixed observations, so every presentation has the intended outcomes."""
 
     async def get_observation(self, feed: str) -> Observation:
         stamp = datetime.now(timezone.utc)
+        value = ({"observed_price": PRICES[feed]} if feed in PRICES
+                 else {"observed_yield_bps": YIELDS_BPS.get(feed, 400)})
         return Observation(source="demo.fixed-observation", feed=feed,
-                           observed_yield_bps=400, record_date=stamp.date(), fetched_at=stamp)
+                           record_date=stamp.date(), fetched_at=stamp, **value)
 
 
 async def run() -> None:
@@ -52,7 +58,7 @@ async def run() -> None:
     passport = AgentPassport.create(
         domain="acme.com", agent_name="treasury-bot",
         allowed_actions=["borrow_against"], monetary_limit_per_txn=100000.0,
-        asset_classes=["treasury"], principal_key=principal_key,
+        asset_classes=["treasury", "euro_government", "fx", "commodity"], principal_key=principal_key,
     )
 
     scenarios = [
@@ -60,6 +66,10 @@ async def run() -> None:
         ("Recent but drifted", "TKN-UST-3M-003", "CUSTOS-E301"),
         ("Under-backed", "TKN-UST-6M-004", "CUSTOS-E302"),
         ("Healthy claim", "TKN-UST-3M-001", "ALLOW"),
+        ("Euro government fund", "TKN-EUR-3M-001", "ALLOW"),
+        ("Euro stablecoin", "TKN-EURC-001", "ALLOW"),
+        ("Gold token", "TKN-GOLD-001", "ALLOW"),
+        ("Gold token, NAV off market", "TKN-GOLD-002", "CUSTOS-E301"),
     ]
 
     table = Table(title="Custos Gateway — deterministic local demo")
@@ -100,7 +110,7 @@ async def run() -> None:
         server.oracle = original
 
     console.print(table)
-    console.print("[dim]Demo mode fixes the observation at 400 bps; the gateway remains live and fail-closed.[/dim]")
+    console.print("[dim]Demo mode fixes every market observation; the gateway remains live and fail-closed.[/dim]")
 
 
 if __name__ == "__main__":
