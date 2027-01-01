@@ -184,7 +184,7 @@ def test_a_feed_rule_sets_its_own_maximum_age():
     bund = claim(underlying_tenor=None, feed="ecb-yc:3M")
     six_days = observation(tenor=None, feed="ecb-yc:3M", record_date=(now() - timedelta(days=6)).date())
     assert isinstance(check_asset_truth(bund, six_days, EURO), AssetScores)
-    assert code(check_asset_truth(bund, six_days, CONFIG)) is CustosErrorCode.ORACLE_DATA_STALE
+    assert code(check_asset_truth(bund, six_days, DriftConfig(feed_rules={}))) is CustosErrorCode.ORACLE_DATA_STALE
 
 
 def test_a_negative_yield_is_data_where_the_feed_allows_it():
@@ -205,3 +205,11 @@ def test_an_observation_of_another_feed_is_not_evidence():
 def test_a_yield_cannot_answer_for_a_price():
     wrong_kind = observation(tenor=None, feed="spot:PAXG-USD")
     assert code(check_asset_truth(gold(), wrong_kind, LIVE)) is CustosErrorCode.ORACLE_UNAVAILABLE
+
+
+def test_the_built_in_rules_cover_every_feed_the_gateway_serves():
+    rules = DriftConfig()
+    assert rules.rule_for("ecb-yc:3M").allow_negative is True
+    assert rules.rule_for("spot:BTC-USD").max_fetch_age_seconds == 300
+    assert rules.rule_for("ecb-fx:EURUSD").max_age_days == 5
+    assert rules.rule_for("ust:3M").max_age_days == rules.max_observation_age_days

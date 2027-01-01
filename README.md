@@ -5,16 +5,17 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
 **Custos is a pre-transaction asset-truth gateway for autonomous agents
-holding tokenized U.S. Treasury claims.** Before an agent borrows against,
+holding tokenized real-world assets: government debt, currencies, gold and
+crypto.** Before an agent borrows against,
 trades, or redeems a position, it sends a signed intent envelope to Custos.
 Custos cross-checks the asset's asserted claim against a live observation of
-the Treasury par yield curve and returns either a cryptographically signed
+its market (US Treasury, ECB, or two crypto exchanges) and returns either a cryptographically signed
 `ALLOW` attestation or a signed `BLOCK` denial carrying a machine-readable
 `CUSTOS-Exxx` code.
 
 It is **not** an audit of a fund's private books — issuer NAV feeds aren't
-public. It checks whether a claimed yield is plausible against the live
-market for its tenor, right before money moves.
+public. It checks whether a claimed yield or price is plausible against the
+live market, right before money moves.
 
 ```
 Agent → signs an intent envelope → Custos verifies it →

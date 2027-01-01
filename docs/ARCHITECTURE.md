@@ -8,15 +8,15 @@ records the actual decisions as they were made, in order.
 ## What Custos is
 
 Custos is a pre-transaction asset-truth gateway for autonomous agents holding
-tokenized U.S. Treasury claims. Before an agent borrows against, trades, or
+tokenized real-world assets. Before an agent borrows against, trades, or
 redeems a position, it sends a signed intent envelope to Custos. Custos
 cross-checks the asset's asserted **Claim** against a live **Observation** of
-the Treasury par yield curve and returns either a cryptographically signed
+its market and returns either a cryptographically signed
 `ALLOW` attestation or a signed `BLOCK` denial carrying a `CUSTOS-Exxx` code.
 
 It is **not** an audit of a fund's private books — issuer NAV feeds are not
-public. It checks whether a claimed yield is plausible against the live
-market for its tenor.
+public. It checks whether a claimed yield or price is plausible against the
+live market for its feed.
 
 ## Repository layout
 
@@ -26,7 +26,7 @@ gateway/            thin FastAPI adapter over the SDK; the only place environmen
                      variables are read and the only place besides admin_cli.py that
                      makes outbound HTTP calls
 claims/              in-memory seeded claim registry (stands in for a real chain read)
-oracle/              the live Treasury yield-curve client
+oracle/              live market feeds (US Treasury, ECB, spot prices) behind one router
 conformance/         cross-language conformance vectors + generator + runner
 demo/                runnable demonstrations; not production code
 tests/               one test module per source module, plus architecture/conformance tests
@@ -166,11 +166,11 @@ authority on the outcome.
 A pure function of `(claim, observation, config)`, short-circuiting in this
 order: unknown asset (`E303`) → no observation (`E500`, fail closed) →
 observation too old (`E501`) → future-dated claim (`E305`) → stale claim
-(`E300`) → negative observed yield (`E501`) → yield drift beyond threshold
+(`E300`) → negative observed yield where the feed forbids one (`E501`) → yield or price drift beyond threshold
 (`E301`) → backing ratio below floor (`E302`). A genuine 0.00% Treasury
-print is legal data — only a *negative* yield is treated as an oracle fault
-— so drift falls back to an absolute basis-point comparison exactly at that
-boundary, since relative drift is undefined at zero.
+print is legal data, and so is a negative euro yield. Relative drift is
+meaningless at or below zero, so drift falls back to an absolute basis-point
+comparison there.
 
 ### Delegation (`delegation.py`)
 

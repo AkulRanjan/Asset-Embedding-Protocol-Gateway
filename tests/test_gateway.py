@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -236,7 +237,7 @@ def test_read_action_needs_no_market_data(client, agent, monkeypatch):
 def test_assets_endpoints(client):
     listing = client.get("/v1/assets")
     assert listing.status_code == 200
-    assert len(listing.json()["assets"]) == 4
+    assert len(listing.json()["assets"]) == 8
 
     detail = client.get("/v1/assets/TKN-UST-3M-001")
     assert detail.status_code == 200
@@ -264,6 +265,26 @@ def test_demo_sync_is_absent_unless_demo_mode_is_enabled(client):
     """It rewrites every claim in the registry; it must not be exposed by default."""
     assert client.post("/v1/demo/sync").status_code == 404
     assert "/v1/demo/sync" not in client.get("/openapi.json").json()["paths"]
+
+
+def test_the_demo_sync_aligns_yield_and_price_claims_to_their_own_feeds(client, monkeypatch):
+    class MixedOracle:
+        async def get_observation(self, feed: str) -> Observation:
+            stamp = datetime.now(timezone.utc)
+            value = ({"observed_price": "2000"} if feed.startswith(("spot", "ecb-fx")) else {"observed_yield_bps": -40}
+                     if feed.startswith("ecb-yc") else {"observed_yield_bps": 500})
+            return Observation(source="t", feed=feed, record_date=stamp.date(), fetched_at=stamp, **value)
+
+    monkeypatch.setattr(server, "oracle", MixedOracle())
+    assert asyncio.run(server.sync_live_demo_claims(None)).status_code == 200
+
+    def evaluate(asset_id):
+        evaluation = client.get(f"/v1/assets/{asset_id}").json()["evaluation"]
+        return evaluation.get("code", "ok")
+
+    assert {asset: evaluate(asset) for asset in ("TKN-UST-3M-001", "TKN-EUR-3M-001", "TKN-EURC-001", "TKN-GOLD-001")} == {
+        "TKN-UST-3M-001": "ok", "TKN-EUR-3M-001": "ok", "TKN-EURC-001": "ok", "TKN-GOLD-001": "ok"}
+    assert evaluate("TKN-GOLD-002") == evaluate("TKN-UST-3M-003") == "CUSTOS-E301"
 
 
 # ---- Phase 2: frameworks, attestation hashes, revocations, trust ----------

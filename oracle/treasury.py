@@ -71,6 +71,23 @@ def parse_yield_curve(xml: str, field_name: str) -> tuple[date, float] | None:
     return max(candidates, default=None, key=lambda item: item[0])
 
 
+async def fetch_text(client: httpx.AsyncClient, url: str) -> str | None:
+    # One retry only for transport failures. HTTP error responses do not retry.
+    for attempt in range(2):
+        try:
+            response = await client.get(url)
+        except httpx.TransportError as exc:
+            if attempt:
+                logger.warning("Market feed fetch failed (transport error) url=%s error=%s", url, exc)
+                return None
+            continue
+        if response.is_error:
+            logger.warning("Market feed fetch failed (HTTP %s) url=%s", response.status_code, url)
+            return None
+        return response.text
+    return None
+
+
 class TreasuryOracle:
     def __init__(
         self,
@@ -95,22 +112,6 @@ class TreasuryOracle:
         this_year = datetime.now(timezone.utc).year
         return [yield_curve_url(this_year), yield_curve_url(this_year - 1)]
 
-    async def _fetch(self, client: httpx.AsyncClient, url: str) -> str | None:
-        # One retry only for transport failures. HTTP error responses do not retry.
-        for attempt in range(2):
-            try:
-                response = await client.get(url)
-            except httpx.TransportError as exc:
-                if attempt:
-                    logger.warning("Treasury fetch failed (transport error) url=%s error=%s", url, exc)
-                    return None
-                continue
-            if response.is_error:
-                logger.warning("Treasury fetch failed (HTTP %s) url=%s", response.status_code, url)
-                return None
-            return response.text
-        return None
-
     async def get_observation(self, tenor: str) -> Observation | None:
         field_name = TENOR_FIELDS.get(tenor)
         if field_name is None:
@@ -125,7 +126,7 @@ class TreasuryOracle:
         try:
             parsed = None
             for url in self._candidate_urls():
-                body = await self._fetch(client, url)
+                body = await fetch_text(client, url)
                 if body is None:
                     continue
                 parsed = parse_yield_curve(body, field_name)

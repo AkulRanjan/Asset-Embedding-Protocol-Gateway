@@ -28,6 +28,14 @@ class FeedRule:
     allow_negative: bool = False
 
 
+FEED_RULES: Mapping[str, FeedRule] = {
+    # Published one business day late, so the Tuesday after Easter still shows the Wednesday before.
+    "ecb-yc": FeedRule(max_age_days=6, allow_negative=True),
+    "ecb-fx": FeedRule(max_age_days=5, drift_threshold=0.01),
+    "spot": FeedRule(max_age_days=1, max_fetch_age_seconds=300),
+}
+
+
 @dataclass(frozen=True)
 class DriftConfig:
     staleness_threshold_hours: float = 24.0
@@ -37,7 +45,7 @@ class DriftConfig:
     zero_yield_abs_tolerance_bps: int = 10
     clock_skew_seconds: int = 5
     # Keyed by feed prefix ("spot" for "spot:BTC-USD"). A feed without a rule uses the values above.
-    feed_rules: Mapping[str, FeedRule] = field(default_factory=dict)
+    feed_rules: Mapping[str, FeedRule] = field(default_factory=lambda: FEED_RULES)
 
     def rule_for(self, feed: str) -> FeedRule:
         return self.feed_rules.get(feed.partition(":")[0]) or FeedRule(self.max_observation_age_days)

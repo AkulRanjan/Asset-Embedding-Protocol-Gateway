@@ -49,10 +49,10 @@ Out of scope:
   `docs/design/`) is explicit that a compromised signing key is a different
   problem than a protocol defect — Shield in particular is documented as
   local policy enforcement with an audit trail, not remote attestation.
-- The Treasury data source itself (`oracle/treasury.py` fetches from
-  `home.treasury.gov`) — issues with that upstream feed aren't a Custos
+- The market data sources themselves (`oracle/` fetches from the US Treasury,
+  the ECB, Coinbase and Kraken) — issues with an upstream feed aren't a Custos
   vulnerability, though a case where Custos *mishandles* a malformed or
-  adversarial response from it (rather than failing closed) is in scope.
+  adversarial response from one (rather than failing closed) is in scope.
 
 ## Known, deliberate trade-offs — not vulnerabilities
 
