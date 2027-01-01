@@ -21,7 +21,7 @@ def client(monkeypatch):
     monkeypatch.setattr(server, "oracle", FixedOracle())
     monkeypatch.setattr(server.config, "ADMIN_API_KEY", "test-admin-key")
     server.registry = server.ClaimRegistry()
-    server.revocations = server.RevocationStore()
+    server.revocations = server.DurableRevocationStore(server.Storage())
     server.agent_keys = server.AgentKeyRegistry()
     server.principal_keys = server.AgentKeyRegistry()
     return TestClient(server.app)

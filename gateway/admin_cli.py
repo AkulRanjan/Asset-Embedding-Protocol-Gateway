@@ -77,6 +77,20 @@ def register_principal_cmd(principal_id: str, public_key: str, gateway_url: str 
                          admin_key=_admin_key(admin_key), json={"principal_id": principal_id, "public_key": public_key})
     console.print(f"[green]Registered principal[/green] {response.json()['registered']}")
 
+
+@cli.command("register-issuer")
+@click.option("--issuer", required=True, help="exactly as it appears in the issuer's claims")
+@click.option("--public-key", required=True, help="base64url-encoded Ed25519 public key")
+@_gateway_url_option
+@_admin_key_option
+def register_issuer_cmd(issuer: str, public_key: str, gateway_url: str | None, admin_key: str | None) -> None:
+    """Pin an issuer's key: it must sign every claim the issuer publishes."""
+    url = _gateway_url(gateway_url)
+    response = _request("POST", f"{url}/v1/issuers",
+                         admin_key=_admin_key(admin_key), json={"issuer": issuer, "public_key": public_key})
+    console.print(f"[green]Registered issuer[/green] {response.json()['registered']}")
+
+
 @cli.command("revoke")
 @click.argument("subject_id")
 @click.option("--subject-type", type=click.Choice(["agent", "issuer"]), default="agent")

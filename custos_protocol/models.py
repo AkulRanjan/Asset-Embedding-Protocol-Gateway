@@ -260,6 +260,12 @@ class Claim(BaseModel):
         return self
 
 
+class SignedClaim(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    claim: Claim
+    proof: Proof
+
+
 class Observation(BaseModel):
     """Either a yield or a price, from exactly one feed."""
 

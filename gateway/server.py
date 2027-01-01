@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -15,21 +16,23 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ValidationError
 
-from claims import ClaimRegistry
+from claims import ClaimConflict, ClaimRegistry
 from custos_protocol.attestation import RecordSigner
 from custos_protocol.crypto import load_private_key
 from custos_protocol.delegation import DelegationConfig
 from custos_protocol.envelope import VALUE_MOVING_ACTIONS, envelope_hash
 from custos_protocol.errors import CustosErrorCode, http_status_for
-from custos_protocol.models import AgentHistory, CustosEnvelope, TrustScore, VerificationTier
-from custos_protocol.revocation import RevocationStore, SubjectType
-from custos_protocol.trust import TrustEngine
+from custos_protocol.issuance import verify_claim
+from custos_protocol.models import AgentHistory, Claim, CustosEnvelope, SignedClaim, TrustScore, VerificationTier
+from custos_protocol.revocation import SubjectType
 from custos_protocol.verification import verify_intent
 from gateway import config
 from gateway.attestations import AttestationRegistry
 from gateway.auth import require_admin
+from gateway.durable import DurableRevocationStore, DurableTrustEngine
 from gateway.keys import AgentAlreadyRegistered, AgentKeyRegistry
 from gateway.proxy import forward, is_allowed
+from gateway.storage import Storage
 from oracle.ecb import EcbFxOracle, EcbYieldOracle
 from oracle.router import OracleRouter
 from oracle.spot import SpotOracle
@@ -43,7 +46,8 @@ app = FastAPI(
 
 logger = logging.getLogger(__name__)
 
-registry = ClaimRegistry()
+# The seeded claims name made-up issuers, so they exist only in demo mode.
+registry = ClaimRegistry() if config.DEMO_MODE else ClaimRegistry(seed_path=None)
 oracle = OracleRouter({
     "ust": TreasuryOracle(
         timeout_seconds=config.ORACLE_TIMEOUT_SECONDS,
@@ -53,12 +57,21 @@ oracle = OracleRouter({
     "ecb-fx": EcbFxOracle(timeout_seconds=config.ORACLE_TIMEOUT_SECONDS),
     "spot": SpotOracle(timeout_seconds=config.ORACLE_TIMEOUT_SECONDS),
 })
-revocations = RevocationStore()
-agent_keys = AgentKeyRegistry()
+if config.DB_PATH is None:
+    logger.warning(
+        "CUSTOS_DB_PATH is not configured; state is kept in memory. "
+        "A restart will forget every revocation, used nonce, pinned key and daily spend."
+    )
+storage = Storage(config.DB_PATH or ":memory:")
+revocations = DurableRevocationStore(storage)
+agent_keys = AgentKeyRegistry(storage, "agent")
 # Roots of authority. Separate from agent_keys so a registered agent can never sign a root grant.
-principal_keys = AgentKeyRegistry()
-trust = TrustEngine()
-attestations = AttestationRegistry()
+principal_keys = AgentKeyRegistry(storage, "principal")
+issuer_keys = AgentKeyRegistry(storage, "issuer")
+for _raw_claim in storage.items("claim").values():
+    registry.publish(Claim.model_validate(_raw_claim))
+trust = DurableTrustEngine(storage)
+attestations = AttestationRegistry(storage)
 drift_config = config.load_drift_config()
 def _create_signer() -> RecordSigner:
     if config.PRIVATE_KEY_PATH:
@@ -142,6 +155,45 @@ async def register_principal(registration: PrincipalRegistration, _: None = Depe
             detail="An Ed25519 public key is already registered for this principal.",
         ) from exc
     return {"registered": registration.principal_id}
+
+
+class IssuerRegistration(BaseModel):
+    issuer: str
+    public_key: str
+
+
+@app.post("/v1/issuers", status_code=201)
+async def register_issuer(registration: IssuerRegistration, _: None = Depends(require_admin)) -> dict:
+    """Pins the key that must sign every claim naming this issuer."""
+    try:
+        issuer_keys.register(registration.issuer, registration.public_key)
+    except AgentAlreadyRegistered as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An Ed25519 public key is already registered for this issuer.",
+        ) from exc
+    return {"registered": registration.issuer}
+
+
+@app.post("/v1/claims", status_code=201)
+async def publish_claim(signed: SignedClaim) -> dict:
+    """No admin key: the pinned issuer's signature is the authorization."""
+    claim = signed.claim
+    issuer_key = issuer_keys.get(claim.issuer)
+    if issuer_key is None or not verify_claim(signed, issuer_key):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+                            detail="The claim is not signed by a registered issuer.")
+    if revocations.is_revoked(claim.issuer):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This issuer has been revoked.")
+    # Once stored, a future date would outrank every honest update until it arrived.
+    if claim.last_attested_at > datetime.now(timezone.utc) + timedelta(seconds=drift_config.clock_skew_seconds):
+        raise HTTPException(status_code=422, detail="last_attested_at is in the future.")
+    try:
+        registry.publish(claim)
+    except ClaimConflict as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    storage.put("claim", claim.asset_id, claim.model_dump(mode="json"))
+    return {"published": claim.asset_id}
 
 
 class FrameworkRegistration(BaseModel):

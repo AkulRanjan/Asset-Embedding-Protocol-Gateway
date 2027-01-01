@@ -78,3 +78,7 @@ def test_concurrent_updates_to_the_same_asset_leave_it_in_a_consistent_state(reg
         thread.join()
 
     assert registry.get_claim(asset_id).claimed_yield_bps in attempted_values
+
+
+def test_a_registry_without_seeds_starts_empty():
+    assert ClaimRegistry(seed_path=None).list_claims() == []

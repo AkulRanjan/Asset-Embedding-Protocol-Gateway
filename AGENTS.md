@@ -53,6 +53,11 @@ A monetary limit that cannot be compared is a failure, never a pass: amounts mus
 value-moving actions must state one (`E103`), and its currency must be the limit's (`E202`; a
 hop may not switch it, `E403`). `shield` lifts `**kwargs` so an amount cannot hide in them.
 
+Claims are signed by an issuer key the gateway pinned (`POST /v1/issuers`); a claim may only be
+replaced by the same issuer with a later `last_attested_at`. State that makes the gateway say no
+(revocations, nonces, hashes, spend) is written through to SQLite by `gateway/durable.py`; a new
+store that can block a request belongs there too. Demo claims load only in demo mode.
+
 Revocation cascades: step 7 checks the agent, its principal and every grantor in the chain,
 so revoking one identity blocks everything below it. It is per identity, not per grant.
 

@@ -61,6 +61,24 @@ def test_register_principal_posts_to_the_principal_registry(runner, monkeypatch)
     assert captured["url"] == "https://gw.test/v1/principals"
     assert captured["body"] == {"principal_id": "did:web:acme.com", "public_key": "abc123"}
 
+
+def test_register_issuer_posts_the_public_key(runner, monkeypatch):
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["url"], captured["body"] = str(request.url), json.loads(request.content)
+        return httpx.Response(201, json={"registered": "Acme Fund"})
+
+    _install_transport(monkeypatch, handler)
+
+    result = runner.invoke(admin_cli.cli, [
+        "register-issuer", "--issuer", "Acme Fund",
+        "--public-key", "abc123", "--admin-key", "secret", "--gateway-url", "https://gw.test",
+    ])
+    assert result.exit_code == 0, result.output
+    assert captured == {"url": "https://gw.test/v1/issuers", "body": {"issuer": "Acme Fund", "public_key": "abc123"}}
+
+
 def test_revoke_defaults_to_permanent_revoke(runner, monkeypatch):
     captured = {}
 
