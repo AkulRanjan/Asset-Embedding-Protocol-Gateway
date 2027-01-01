@@ -31,9 +31,9 @@ from gateway import server                                    # noqa: E402
 class DemoOracle:
     """A known-good 4.00% observation, so every presentation has the intended outcomes."""
 
-    async def get_observation(self, tenor: str) -> Observation:
+    async def get_observation(self, feed: str) -> Observation:
         stamp = datetime.now(timezone.utc)
-        return Observation(source="demo.fixed-observation", tenor=tenor,
+        return Observation(source="demo.fixed-observation", feed=feed,
                            observed_yield_bps=400, record_date=stamp.date(), fetched_at=stamp)
 
 

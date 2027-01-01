@@ -16,6 +16,7 @@ from custos_protocol.models import (
     DelegationLink,
     Intent,
     MonetaryLimit,
+    Observation,
     Principal,
     VerificationResult,
     VerificationTier,
@@ -219,3 +220,37 @@ def test_a_currency_that_is_not_a_string_is_rejected():
 def test_a_non_finite_monetary_limit_is_rejected(field):
     with pytest.raises(ValidationError):
         MonetaryLimit(**{field: float("inf")})
+
+
+def _claim(**overrides) -> Claim:
+    return Claim(**{"asset_id": "a", "issuer": "i", "underlying_tenor": "3M", "claimed_nav_per_token": 1,
+                    "claimed_backing_usd": 1, "tokens_outstanding": 1, "claimed_yield_bps": 400,
+                    "last_attested_at": datetime.now(timezone.utc), "chain": "c", "contract_address": "0x1",
+                    **overrides})
+
+
+def test_a_tenor_is_shorthand_for_a_treasury_feed():
+    assert _claim().market_feed == "ust:3M"
+    assert _claim(underlying_tenor=None, feed="ecb-yc:3M").market_feed == "ecb-yc:3M"
+
+
+@pytest.mark.parametrize("bad", [
+    {"underlying_tenor": None},                                   # names no feed
+    {"feed": "ecb-yc:3M"},                                        # names two
+    {"claimed_yield_bps": None},                                  # a Treasury claim must state its yield
+    {"claimed_yield_bps": -1},                                    # and it cannot be negative
+    {"underlying_tenor": None, "feed": "ust:3M", "claimed_yield_bps": None},
+])
+def test_a_claim_names_exactly_one_feed_and_treasuries_state_a_yield(bad):
+    with pytest.raises(ValidationError):
+        _claim(**bad)
+
+
+@pytest.mark.parametrize("bad", [
+    {"observed_yield_bps": None}, {"observed_price": 1}, {"tenor": None}, {"feed": "spot:BTC-USD"},
+])
+def test_an_observation_has_exactly_one_feed_and_one_value(bad):
+    stamp = datetime.now(timezone.utc)
+    with pytest.raises(ValidationError):
+        Observation(**{"source": "s", "tenor": "3M", "observed_yield_bps": 400,
+                       "record_date": stamp.date(), "fetched_at": stamp, **bad})

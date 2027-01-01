@@ -181,7 +181,7 @@ you write, which may do I/O on your side:
 protected = protect(
     borrow_against, action=Action.BORROW_AGAINST, passport=passport,
     claim_resolver=lambda target: my_claims_source.get(target),
-    observation_resolver=lambda claim: my_oracle.get(claim.underlying_tenor),
+    observation_resolver=lambda claim: my_oracle.get(claim.market_feed),
 )
 ```
 

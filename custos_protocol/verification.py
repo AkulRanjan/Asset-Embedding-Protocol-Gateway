@@ -15,7 +15,7 @@ from custos_protocol.boundaries import check_boundaries
 from custos_protocol.canonical import get_signable_payload
 from custos_protocol.crypto import hmac_verify, verify_signature
 from custos_protocol.delegation import DelegationConfig, check_delegation
-from custos_protocol.drift import AssetTruthFailure, DriftConfig, check_asset_truth
+from custos_protocol.drift import AssetTruthFailure, DriftConfig, check_asset_truth, market_reference
 from custos_protocol.envelope import VALUE_MOVING_ACTIONS
 from custos_protocol.errors import CustosErrorCode
 from custos_protocol.models import (
@@ -228,13 +228,7 @@ def verify_intent(
         return fail_authenticated("asset_truth", [outcome.code], outcome.detail,
                     scores=outcome.scores, reference=outcome.reference)
     checks["asset_truth"] = CheckOutcome.PASSED
-    reference = {
-        "source": observation.source,
-        "tenor": observation.tenor,
-        "claimed_yield_bps": claim.claimed_yield_bps,
-        "observed_yield_bps": observation.observed_yield_bps,
-        "record_date": observation.record_date.isoformat(),
-    }
+    reference = market_reference(claim, observation)
 
     # 9. Attestation — opt-in; each check trivially passes without the corresponding
     # map, so a caller that supplies nothing sees no behavior change.

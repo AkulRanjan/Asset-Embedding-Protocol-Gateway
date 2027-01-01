@@ -12,8 +12,8 @@ from gateway import server
 
 
 class FixedOracle:
-    async def get_observation(self, tenor: str) -> Observation:
-        raise AssertionError(f"Registration must not contact the oracle for {tenor}")
+    async def get_observation(self, feed: str) -> Observation:
+        raise AssertionError(f"Registration must not contact the oracle for {feed}")
 
 
 @pytest.fixture

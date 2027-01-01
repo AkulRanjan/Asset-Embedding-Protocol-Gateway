@@ -24,9 +24,10 @@ These rules are enforced by `tests/test_architecture.py`, not by convention.
   `protocol_version="1.0.0"`, an `AgentIdentity`, a `Principal`, an `Intent`, the agent's
   `Boundaries`, a `nonce:<32 hex>` entropy value, aware-UTC `issued_at` and a **required**
   `expires_at`, and a detached Ed25519 `Proof`.
-- `Claim`: asset identifier, issuer, Treasury tenor, asset class, claimed NAV/backing/tokens/yield,
+- `Claim`: asset identifier, issuer, one market feed (`feed`, or `underlying_tenor` as shorthand for
+  `ust:<tenor>`), asset class, claimed NAV/backing/tokens, a yield unless the feed is a price,
   and last-attested timestamp.
-- `Observation`: source, tenor, observed yield in integer bps, record date, fetch time, cache flag.
+- `Observation`: source, the same feed, an observed yield in integer bps or an observed price, record date, fetch time, cache flag.
 - Both verdicts are signed. ALLOW returns an `Attestation`, BLOCK returns a `Denial`; both carry
   a `proof` and both use the `CUSTOS-Exxx` taxonomy.
 

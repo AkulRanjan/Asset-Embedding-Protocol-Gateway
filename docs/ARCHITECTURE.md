@@ -141,6 +141,14 @@ limit's currency exactly when a limit is set (`E202`); leaving it out means the
 limit's own currency. Custos does not convert currencies. The signed attestation
 carries both `amount` and `currency`.
 
+A claim names one market feed, such as `ust:3M` (`underlying_tenor: "3M"` is
+shorthand for it). A claim with a `claimed_yield_bps` is compared with the
+feed's yield; a claim without one is a price claim, and its
+`claimed_nav_per_token` is compared with the feed's price. A feed's maximum age,
+tolerance and whether negative yields are legal come from
+`DriftConfig.feed_rules`. An observation of any other feed is not evidence
+(`E500`).
+
 Signature is checked **before** replay — an unauthenticated caller must not
 be able to burn a victim's nonce with a forged envelope carrying its nonce.
 Trust bookkeeping (`record_intent`, `record_violation`, ...) only starts
@@ -199,7 +207,7 @@ Thirty `CUSTOS-Exxx` codes across five families
 `E3xx` asset truth, `E4xx` revocation/delegation/trust, `E5xx`
 infrastructure. The taxonomy is fixed — new failure modes map to an existing
 code rather than growing the list. Every code `verify_intent` can reach has
-a unit test and a conformance vector; `E304` (tenor-to-observation mapping)
+a unit test and a conformance vector; `E304` (unsupported market feed)
 and `E502` (downstream-forwarding) are gateway/oracle integration concerns
 `verify_intent` itself never emits, documented as such rather than silently
 absent.
@@ -250,7 +258,7 @@ modeled on (see each module's docstring for the specific traps closed):
 
 ## Conformance (`conformance/`)
 
-Fixed keys, fixed clock, monotonic nonces: 59 vectors covering every
+Fixed keys, fixed clock, monotonic nonces: 62 vectors covering every
 SDK-reachable error code plus the canonical serialization rules, generated
 by calling `custos_protocol`'s own functions so the vectors and this
 repo's verifier cannot disagree by construction. `run_conformance.py` is a
