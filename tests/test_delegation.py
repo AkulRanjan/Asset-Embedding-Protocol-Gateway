@@ -417,3 +417,22 @@ def test_a_signed_grant_survives_a_json_round_trip():
     env = single_hop(cage(allowed_actions=["trade"], monetary_limit=MonetaryLimit(per_transaction=1000.0)))
     wire = CustosEnvelope.model_validate(env.model_dump(mode="json", by_alias=True))
     assert check(wire, principal_keys=pins(P)) is None
+
+
+def test_a_hop_switching_the_limit_currency_fails():
+    outer = cage(monetary_limit=MonetaryLimit(per_day=100, currency="USD"))
+    inner = cage(monetary_limit=MonetaryLimit(per_day=100, currency="KWD"))
+    chain = [link("did:web:acme.com", "did:web:acme.com:agents:mid", outer),
+             link("did:web:acme.com:agents:mid", "did:web:acme.com:agents:leaf", inner)]
+    env = envelope(principal_id="did:web:acme.com", agent_id="did:web:acme.com:agents:leaf",
+                   chain=chain, boundaries=inner)
+    failure = check(env)
+    assert failure is not None and "currency" in failure.detail
+
+
+def test_an_unlimited_parent_permits_any_child_currency():
+    inner = cage(monetary_limit=MonetaryLimit(per_day=100, currency="KWD"))
+    chain = [link("did:web:acme.com", "did:web:acme.com:agents:mid", cage()),
+             link("did:web:acme.com:agents:mid", "did:web:acme.com:agents:leaf", inner)]
+    assert check(envelope(principal_id="did:web:acme.com", agent_id="did:web:acme.com:agents:leaf",
+                          chain=chain, boundaries=inner)) is None

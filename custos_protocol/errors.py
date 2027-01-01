@@ -68,7 +68,7 @@ ERROR_SPECS: dict[CustosErrorCode, ErrorSpec] = {
     CustosErrorCode.CLOCK_SKEW: ErrorSpec(400, "Envelope issued_at is implausibly far in the future."),
     CustosErrorCode.ACTION_NOT_ALLOWED: ErrorSpec(403, "Action is absent from the agent's allowed actions."),
     CustosErrorCode.ACTION_DENIED: ErrorSpec(403, "Action appears on the agent's denied actions."),
-    CustosErrorCode.MONETARY_LIMIT_PER_TXN: ErrorSpec(403, "Amount exceeds the per-transaction monetary limit."),
+    CustosErrorCode.MONETARY_LIMIT_PER_TXN: ErrorSpec(403, "Amount exceeds the per-transaction monetary limit, or is in another currency."),
     CustosErrorCode.MONETARY_LIMIT_PER_DAY: ErrorSpec(403, "Amount exceeds the rolling per-day monetary limit."),
     CustosErrorCode.TIME_WINDOW_VIOLATION: ErrorSpec(403, "Request falls outside the agent's permitted time window."),
     CustosErrorCode.GEO_RESTRICTION: ErrorSpec(403, "Request origin is outside the agent's permitted geography."),

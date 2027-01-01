@@ -8,11 +8,22 @@ this project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Spending limits could be skipped.** Four ways, all closed: (1) a `NaN` amount
+  passed every limit and poisoned the agent's per-day ledger, switching its daily
+  limit off for 24 hours; non-finite numbers in an intent are now rejected (`E103`).
+  (2) A value-moving action with no `amount` skipped every limit; it is now rejected
+  (`E103`). (3) `currency` was never checked, so 100 KWD passed a 100 USD limit; a
+  different currency now fails (`E202`), and a delegated hop may not switch it
+  (`E403`). (4) `@protect` on a function taking `**kwargs` hid the amount from the
+  limits. Attestations now carry `currency`, and `demo/mock_lender.py` checks it.
+  **Callers that omitted `amount` on `borrow_against`, `trade` or `redeem` are now
+  blocked.** Conformance vectors `D02`, `E09` and `H09` are new (59 total).
+
 - **Revocation stopped at the acting agent.** Revoking or suspending a principal
   or an intermediate agent left every agent it had delegated to still able to get
   an `ALLOW`. `verify_intent` now checks the agent, its principal and every
   grantor in the chain (`CUSTOS-E400`/`E401`). Conformance vectors `F07` and `F08`
-  are new (56 total). Cancelling one grant without revoking its grantor is not
+  are new. Cancelling one grant without revoking its grantor is not
   supported yet; use `expires_at` to bound it.
 
 - **Self-declared authority.** An agent's limits travelled in its own envelope and

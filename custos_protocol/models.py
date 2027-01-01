@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import Enum
@@ -16,6 +17,7 @@ from pydantic import (
     model_validator,
 )
 
+from custos_protocol.canonical import normalize_numbers
 from custos_protocol.errors import CustosErrorCode
 
 PROTOCOL_VERSION = "1.0.0"
@@ -62,8 +64,8 @@ def _require_aware(value: datetime) -> datetime:
 
 class MonetaryLimit(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    per_transaction: float = Field(default=0.0, ge=0)
-    per_day: float = Field(default=0.0, ge=0)
+    per_transaction: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    per_day: float = Field(default=0.0, ge=0, allow_inf_nan=False)
     currency: str = "USD"
 
 
@@ -155,15 +157,18 @@ class Intent(BaseModel):
 
     @field_validator("parameters")
     @classmethod
-    def _amount_is_non_negative(cls, value: dict[str, Any]) -> dict[str, Any]:
-        """A negative amount passes every `amount > limit` comparison. Reject it here."""
+    def _amount_is_comparable(cls, value: dict[str, Any]) -> dict[str, Any]:
+        """A negative or NaN amount passes every `amount > limit` comparison. Reject it here."""
+        normalize_numbers(value)   # raises on NaN/Infinity at any depth; Pydantic would sign them as null
+        if not isinstance(value.get("currency"), (str, type(None))):
+            raise ValueError("parameters['currency'] must be a string")
         amount = value.get("amount")
         if amount is None:
             return value
         if isinstance(amount, bool) or not isinstance(amount, (int, float)):
             raise ValueError("parameters['amount'] must be a number")
-        if amount < 0:
-            raise ValueError("parameters['amount'] must not be negative")
+        if not 0 <= amount <= sys.float_info.max:
+            raise ValueError("parameters['amount'] must be finite and not negative")
         return value
 
 
@@ -185,6 +190,12 @@ class CustosEnvelope(BaseModel):
     issued_at: datetime
     expires_at: datetime
     proof: Proof | None = None
+
+    @property
+    def currency(self) -> str:
+        """What `amount` is denominated in. Unstated means the limit's own currency."""
+        stated = self.intent.parameters.get("currency")
+        return self.boundaries.monetary_limit.currency if stated is None else stated
 
     @field_validator("issued_at", "expires_at")
     @classmethod

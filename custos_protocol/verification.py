@@ -16,6 +16,7 @@ from custos_protocol.canonical import get_signable_payload
 from custos_protocol.crypto import hmac_verify, verify_signature
 from custos_protocol.delegation import DelegationConfig, check_delegation
 from custos_protocol.drift import AssetTruthFailure, DriftConfig, check_asset_truth
+from custos_protocol.envelope import VALUE_MOVING_ACTIONS
 from custos_protocol.errors import CustosErrorCode
 from custos_protocol.models import (
     AssetScores,
@@ -107,6 +108,10 @@ def verify_intent(
     if not envelope.agent.id or not envelope.intent.action:
         return fail("schema", [CustosErrorCode.SCHEMA_INVALID],
                     "Envelope is missing an agent identity or an action.")
+    # Every monetary limit compares against the amount, so a missing one would skip them all.
+    if envelope.intent.action in VALUE_MOVING_ACTIONS and envelope.intent.parameters.get("amount") is None:
+        return fail("schema", [CustosErrorCode.SCHEMA_INVALID],
+                    f"Action {envelope.intent.action.value} must state parameters['amount'].")
     checks["schema"] = CheckOutcome.PASSED
 
     # 3. Expiry, with a grace window for clock skew.

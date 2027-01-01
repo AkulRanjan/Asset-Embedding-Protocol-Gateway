@@ -135,6 +135,12 @@ reinstating it restores them. Below Tier 2 the chain is still only the agent's
 own claim, so an agent could omit a revoked grantor there; Tier 2 is where the
 chain must verify, and value-moving actions always run at Tier 2.
 
+A value-moving action must state `parameters.amount` (`E103` otherwise), because
+every monetary limit compares against it. `parameters.currency` must equal the
+limit's currency exactly when a limit is set (`E202`); leaving it out means the
+limit's own currency. Custos does not convert currencies. The signed attestation
+carries both `amount` and `currency`.
+
 Signature is checked **before** replay — an unauthenticated caller must not
 be able to burn a victim's nonce with a forged envelope carrying its nonce.
 Trust bookkeeping (`record_intent`, `record_violation`, ...) only starts
@@ -244,7 +250,7 @@ modeled on (see each module's docstring for the specific traps closed):
 
 ## Conformance (`conformance/`)
 
-Fixed keys, fixed clock, monotonic nonces: 56 vectors covering every
+Fixed keys, fixed clock, monotonic nonces: 59 vectors covering every
 SDK-reachable error code plus the canonical serialization rules, generated
 by calling `custos_protocol`'s own functions so the vectors and this
 repo's verifier cannot disagree by construction. `run_conformance.py` is a

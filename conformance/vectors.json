@@ -4,7 +4,7 @@
     "generated_at": "2026-09-25T12:00:00+00:00",
     "t_now": "2026-09-25T12:00:00+00:00",
     "t_expired": "2020-01-01T00:00:00+00:00",
-    "vector_count": 56,
+    "vector_count": 59,
     "keys": {
       "agent_1": {
         "seed_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -6804,6 +6804,463 @@
         "tier_used": "tier_2",
         "errors": [
           "CUSTOS-E401"
+        ]
+      }
+    },
+    {
+      "id": "D02",
+      "category": "schema",
+      "description": "A value-moving action that does not state its amount is rejected, since every monetary limit compares against it.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:trader",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com",
+          "delegation_chain": [
+            {
+              "from": "did:web:acme.com",
+              "to": "did:web:acme.com:agents:trader",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [
+                  "redeem"
+                ],
+                "monetary_limit": {
+                  "per_transaction": 1000.0,
+                  "per_day": 2000.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [
+                  "treasury"
+                ],
+                "geo_restriction": "US,CA",
+                "time_window": {
+                  "start": "2026-09-25T11:00:00Z",
+                  "end": "2026-09-25T13:00:00Z"
+                }
+              },
+              "granted_at": "2026-09-24T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
+            }
+          ]
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount_usd": 5000000
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [
+            "redeem"
+          ],
+          "monetary_limit": {
+            "per_transaction": 1000.0,
+            "per_day": 2000.0,
+            "currency": "USD"
+          },
+          "asset_classes": [
+            "treasury"
+          ],
+          "geo_restriction": "US,CA",
+          "time_window": {
+            "start": "2026-09-25T11:00:00Z",
+            "end": "2026-09-25T13:00:00Z"
+          }
+        },
+        "verification_tier": "tier_1",
+        "entropy": "nonce:00000000000000000000000000000031",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "GC78eBdI_UtMT8MlNPfLbcgjCUBxP4EDDYI7VswgdKbGYxiIBaSp38CBYisXgQ7Fj-AxkJSgc7C6UAAQ2qWzCw=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_1",
+        "errors": [
+          "CUSTOS-E103"
+        ]
+      }
+    },
+    {
+      "id": "E09",
+      "category": "boundary",
+      "description": "An amount in another currency than the limit is rejected, never compared.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:trader",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com",
+          "delegation_chain": [
+            {
+              "from": "did:web:acme.com",
+              "to": "did:web:acme.com:agents:trader",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [
+                  "redeem"
+                ],
+                "monetary_limit": {
+                  "per_transaction": 1000.0,
+                  "per_day": 2000.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [
+                  "treasury"
+                ],
+                "geo_restriction": "US,CA",
+                "time_window": {
+                  "start": "2026-09-25T11:00:00Z",
+                  "end": "2026-09-25T13:00:00Z"
+                }
+              },
+              "granted_at": "2026-09-24T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "OMw2Bg90IjtSHhvXAc4FzhoMRi5VGkiHALn_mHvLnufndg373eZTftPjvXycwHPo9h63DykjKWOC2Y3y8eo0Bw=="
+              }
+            }
+          ]
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount": 100,
+            "currency": "KWD"
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [
+            "redeem"
+          ],
+          "monetary_limit": {
+            "per_transaction": 1000.0,
+            "per_day": 2000.0,
+            "currency": "USD"
+          },
+          "asset_classes": [
+            "treasury"
+          ],
+          "geo_restriction": "US,CA",
+          "time_window": {
+            "start": "2026-09-25T11:00:00Z",
+            "end": "2026-09-25T13:00:00Z"
+          }
+        },
+        "verification_tier": "tier_1",
+        "entropy": "nonce:00000000000000000000000000000032",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "gmjv7IW-V25UaAZDWEtHXvyH3GYVkeQt0KLQnjvKRtBzrXfadzHytDmtfF9WnVoz3EJP8CsFA0unhdA_KSDHAw=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_1",
+        "errors": [
+          "CUSTOS-E202"
+        ]
+      }
+    },
+    {
+      "id": "H09",
+      "category": "delegation",
+      "description": "A hop switching the currency of the limit it was granted is rejected.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:leaf",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com",
+          "delegation_chain": [
+            {
+              "from": "did:web:acme.com",
+              "to": "did:web:acme.com:agents:mid",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 1000.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-23T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
+            },
+            {
+              "from": "did:web:acme.com:agents:mid",
+              "to": "did:web:acme.com:agents:leaf",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 500.0,
+                  "per_day": 0.0,
+                  "currency": "KWD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-24T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "4KDAQqe7OAqrd5-G4gp3E41GJ9UVLW_O-1oHhV4xlaKrU4QhMN2xudbMawOj2u4otE_GtnQib22O1zLSEajEBw=="
+              }
+            }
+          ]
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount": 100
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [],
+          "monetary_limit": {
+            "per_transaction": 500.0,
+            "per_day": 0.0,
+            "currency": "KWD"
+          },
+          "asset_classes": [],
+          "geo_restriction": null,
+          "time_window": null
+        },
+        "verification_tier": "tier_2",
+        "entropy": "nonce:00000000000000000000000000000033",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "EBL0AWGw7UPNdq-7uWo95-ds3m4cqdSVme7lIl4CNXzrxQWDlKemola_pyGeQel3woo7Qajlib0_vcyMFhwgCg=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_2",
+        "errors": [
+          "CUSTOS-E403"
         ]
       }
     },

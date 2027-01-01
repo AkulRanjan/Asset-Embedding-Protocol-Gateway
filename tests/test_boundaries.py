@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
+import pytest
+
 from custos_protocol.boundaries import check_boundaries
 from custos_protocol.envelope import create_envelope
 from custos_protocol.errors import CustosErrorCode
@@ -147,3 +149,26 @@ def test_violations_accumulate_rather_than_short_circuit():
     assert CustosErrorCode.MONETARY_LIMIT_PER_TXN in result
     assert CustosErrorCode.GEO_RESTRICTION in result
     assert len(result) >= 3
+
+
+@pytest.mark.parametrize("limits", [{"monetary_limit_per_txn": 100.0}, {"monetary_limit_per_day": 100.0}])
+def test_an_amount_in_another_currency_than_the_limit_is_blocked(limits):
+    """100 KWD is not within a 100 USD limit."""
+    holder = AgentPassport.create(domain="acme.com", agent_name="bot", currency="USD", **limits)
+    foreign = create_envelope(holder, Action.TRADE, "a", {"amount": 1, "currency": "KWD"})
+    same = create_envelope(holder, Action.TRADE, "a", {"amount": 1, "currency": "USD"})
+    unstated = create_envelope(holder, Action.TRADE, "a", {"amount": 1})
+    assert check_boundaries(foreign) == [CustosErrorCode.MONETARY_LIMIT_PER_TXN]
+    assert check_boundaries(same) == check_boundaries(unstated) == []
+
+
+def test_any_currency_passes_when_no_limit_is_set():
+    holder = AgentPassport.create(domain="acme.com", agent_name="bot")
+    assert check_boundaries(create_envelope(holder, Action.TRADE, "a", {"amount": 1, "currency": "KWD"})) == []
+
+
+def test_a_null_currency_means_the_limits_own_currency():
+    holder = AgentPassport.create(domain="acme.com", agent_name="bot", currency="EUR", monetary_limit_per_txn=100.0)
+    envelope = create_envelope(holder, Action.TRADE, "a", {"amount": 1, "currency": None})
+    assert envelope.currency == "EUR"
+    assert check_boundaries(envelope) == []

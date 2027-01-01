@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -421,3 +422,16 @@ def test_forwarding_is_disabled_when_no_allowlist_is_configured(client, agent, f
     response = client.post("/v1/intent", json=downstream_json(agent, "http://127.0.0.1:9000/loan"))
     assert forwarded.urls == []
     assert response.status_code == 502
+
+
+def test_a_nan_amount_cannot_switch_off_the_daily_limit(client, agent):
+    payload = envelope_json(agent)
+    payload["intent"]["parameters"]["amount"] = float("nan")
+    response = client.post("/v1/intent", content=json.dumps(payload), headers={"content-type": "application/json"})
+    assert response.status_code == 400
+    assert response.json()["errors"] == ["CUSTOS-E103"]
+    assert server.trust.day_total(agent.agent.id) == 0
+
+
+def test_the_attestation_names_the_currency_it_approved(client, agent):
+    assert client.post("/v1/intent", json=envelope_json(agent)).json()["currency"] == "USD"

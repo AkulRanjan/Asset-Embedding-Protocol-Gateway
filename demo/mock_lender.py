@@ -50,7 +50,10 @@ async def loan(request: Request, x_custos_attestation: str | None = Header(defau
         return {"accepted": False, "reason": "attestation is for a different action"}
     if record["asset_id"] != envelope["intent"]["target"]:
         return {"accepted": False, "reason": "attestation is for a different asset"}
-    if record["amount"] != envelope["intent"]["parameters"].get("amount"):
+    parameters = envelope["intent"]["parameters"]
+    if record["amount"] is None or record["amount"] != parameters.get("amount"):
         return {"accepted": False, "reason": "attestation is for a different amount"}
+    if record["currency"] != parameters.get("currency"):
+        return {"accepted": False, "reason": "attestation is for a different currency"}
 
     return {"accepted": True, "message": "loan approved against a verified Custos attestation"}

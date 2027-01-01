@@ -61,9 +61,14 @@ class CustosViolation(Exception):
 
 def _build_parameters(func: Callable, args: tuple, kwargs: dict) -> dict[str, Any]:
     try:
-        bound = inspect.signature(func).bind(*args, **kwargs)
+        signature = inspect.signature(func)
+        bound = signature.bind(*args, **kwargs)
         bound.apply_defaults()
         parameters = dict(bound.arguments)
+        for name, parameter in signature.parameters.items():
+            if parameter.kind is parameter.VAR_KEYWORD:
+                # Lift **kwargs to the top level, or an amount passed that way escapes every limit.
+                parameters = {**parameters.pop(name), **parameters}
     except TypeError:
         # A signature Custos can't bind (e.g. *args-only) still gets *something*
         # recorded rather than crashing the call before verification even runs.

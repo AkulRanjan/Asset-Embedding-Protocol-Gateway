@@ -46,6 +46,7 @@ class Attestation(_SignedRecord):
     verdict: Literal["ALLOW"] = "ALLOW"
     action: str
     amount: float | None = None
+    currency: str | None = None
     tier_used: VerificationTier
     scores: AssetScores | None = None
     reference: dict[str, Any] | None = None
@@ -105,6 +106,7 @@ class RecordSigner:
         tier_used: VerificationTier,
         scores: AssetScores | None = None,
         reference: dict[str, Any] | None = None,
+        currency: str | None = None,
     ) -> Attestation:
         issued_at = datetime.now(timezone.utc).replace(microsecond=0)
         record = Attestation(
@@ -114,6 +116,7 @@ class RecordSigner:
             asset_id=asset_id,
             action=action,
             amount=amount,
+            currency=currency,
             tier_used=tier_used,
             scores=scores,
             reference=reference,

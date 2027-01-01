@@ -550,7 +550,7 @@ def build_vectors() -> None:
         "expected": {"passed": False, "tier_used": "tier_1", "errors": ["CUSTOS-E306"]},
     })
 
-    # ---- F, continued: needs the two-hop chain from H; placed here so earlier nonces stay put ----
+    # ---- D, E, F and H, continued: placed here so earlier nonces stay put ----
     f07 = _sign(_chain_envelope(inner_boundaries), _KEY_AGENT_1)
     _add("F07", "revocation", "Revoking the principal blocks every agent below it in the chain.",
          envelope=f07, claim=_claim(), observation=_observation(),
@@ -562,6 +562,24 @@ def build_vectors() -> None:
          envelope=f08, claim=_claim(), observation=_observation(),
          revocations=[{"subject_id": "did:web:acme.com:agents:mid", "subject_type": "agent", "action": "suspend"}],
          expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E401"])
+
+    d02 = _sign(_envelope(trader, Action.TRADE, "TKN-UST-3M-001", {"amount_usd": 5000000}), _KEY_AGENT_1)
+    _add("D02", "schema", "A value-moving action that does not state its amount is rejected, "
+                          "since every monetary limit compares against it.",
+         envelope=d02, claim=_claim(), observation=_observation(),
+         expected_passed=False, expected_tier="tier_1", expected_errors=["CUSTOS-E103"])
+
+    e09 = _sign(_envelope(trader, Action.TRADE, "TKN-UST-3M-001", {"amount": 100, "currency": "KWD"}), _KEY_AGENT_1)
+    _add("E09", "boundary", "An amount in another currency than the limit is rejected, never compared.",
+         envelope=e09, claim=_claim(), observation=_observation(),
+         expected_passed=False, expected_tier="tier_1", expected_errors=["CUSTOS-E202"])
+
+    foreign_inner = _boundaries(allowed_actions=["trade"],
+                                monetary_limit=MonetaryLimit(per_transaction=500, currency="KWD"))
+    h09 = _sign(_chain_envelope(foreign_inner), _KEY_AGENT_1)
+    _add("H09", "delegation", "A hop switching the currency of the limit it was granted is rejected.",
+         envelope=h09, claim=_claim(), observation=_observation(),
+         expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E403"])
 
     # ---- K: canonical serialization -----------------------------------------
     k_full = _sign(_envelope(holder, Action.READ, "x", {"amount": 500.0}, tier=VerificationTier.TIER_0,

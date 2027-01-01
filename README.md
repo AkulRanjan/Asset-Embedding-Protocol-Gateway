@@ -46,7 +46,7 @@ trusting the caller's word for what it's allowed to do.
 - **Three ways to use it**: a FastAPI gateway over HTTP, an embedded
   `shield`/`observe` decorator library for single-process enforcement or
   observability, or an offline CLI (`custos`) for scripting and CI.
-- **A conformance suite** — 56 vectors, fixed keys and clock, covering
+- **A conformance suite** — 59 vectors, fixed keys and clock, covering
   every reachable error code and the canonical serialization form byte for
   byte, so a second-language implementation can check itself without
   reading a line of this repo's Python.
