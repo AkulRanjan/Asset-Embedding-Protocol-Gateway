@@ -136,8 +136,8 @@ when it is unset. A URL off the list returns `502` with `CUSTOS-E502` and the
 signed attestation, which the agent can deliver itself.
 
 A receiver must check `tier_used` is `tier_1` or `tier_2` — a Tier 0 `ALLOW`
-means no asset check ran — and that `action`, `asset_id` and `amount` match the
-request it is serving.
+means no asset check ran — and that `action`, `asset_id`, `amount` and `currency`
+match the request it is serving. Reject an attestation whose `amount` is null.
 
 ## 2. As an embedded library (`shield` / `observe`)
 

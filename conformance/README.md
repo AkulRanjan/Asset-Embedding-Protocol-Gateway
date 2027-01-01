@@ -7,7 +7,7 @@ reading the Python source.
 
 ```
 conformance/
-├── vectors.json                 56 vectors + _meta (key material, exclusions, spec version)
+├── vectors.json                 59 vectors + _meta (key material, exclusions, spec version)
 ├── generate_vectors.py          the reference generator (Python) — regenerating must be
 │                                 byte-for-byte reproducible; see tests/test_conformance.py
 ├── run_conformance.py           the reference runner (Python)
@@ -23,8 +23,8 @@ PYTHONPATH=. python conformance/run_conformance.py
 
 ```
 Custos Conformance Suite
-Spec: custos-conformance/1.0.0 | Vectors: 56 | Generated: 2026-09-25T12:00:00+00:00
-  ALL 56 VECTORS PASSED
+Spec: custos-conformance/1.0.0 | Vectors: 59 | Generated: 2026-09-25T12:00:00+00:00
+  ALL 59 VECTORS PASSED
 ```
 
 ## What's fixed, so every implementation reproduces the same bytes
@@ -59,8 +59,8 @@ does for the same check. Every other vector is pure data.
 | A | Envelope validity — version, expiry, clock skew, nonce format | `E101`, `E104`–`E106` |
 | B | Signature — valid Ed25519, wrong key, tampered payload, valid HMAC (Tier 0) | `E100` |
 | C | Replay — fresh nonce, duplicate nonce (`verify_twice: true`) | `E102` |
-| D | Schema — the semantic minimums Pydantic doesn't already cover | `E103` |
-| E | Boundary — action allow/deny, per-transaction and per-day limits, time window, geo, asset class | `E200`–`E206` |
+| D | Schema — the semantic minimums Pydantic doesn't already cover, including a value-moving action with no amount | `E103` |
+| E | Boundary — action allow/deny, per-transaction and per-day limits, limit currency, time window, geo, asset class | `E200`–`E206` |
 | F | Revocation — clean, revoked (incl. at Tier 0), suspended, issuer revoked, stale-store fail-closed | `E400`–`E402`, `E405` |
 | G | Asset truth — unknown asset, no/stale observation, future-dated claim, stale claim, negative yield, drift, backing ratio, the zero-yield absolute-tolerance edge case | `E300`–`E303`, `E305`, `E501` |
 | H | Delegation — continuity, expiry, **real boundary monotonicity** (a hop cannot widen its authority), **authenticity** (unsigned hop, grant edited after signing, agent posing as principal, unpinned self-sovereign agent) | `E403` |

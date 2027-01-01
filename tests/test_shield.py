@@ -211,6 +211,24 @@ def test_a_claim_resolver_returning_none_still_fails_closed_on_unknown_asset():
     assert CustosErrorCode.UNKNOWN_ASSET in caught.value.result.errors
 
 
+def test_an_amount_passed_through_var_keywords_is_still_limited():
+    """Recorded as {"kw": {"amount": ...}}, the amount used to escape every monetary limit."""
+    holder = passport(allowed_actions=["trade"], monetary_limit_per_txn=100.0)
+    protected = protect(lambda **kw: "traded", action=Action.TRADE, passport=holder, tier=VerificationTier.TIER_0)
+    assert protected(amount=100) == "traded"
+    with pytest.raises(CustosViolation) as caught:
+        protected(amount=101)
+    assert caught.value.result.errors == [CustosErrorCode.MONETARY_LIMIT_PER_TXN]
+
+
+def test_a_var_keyword_cannot_mask_a_positional_amount():
+    holder = passport(allowed_actions=["trade"], monetary_limit_per_txn=100.0)
+    protected = protect(lambda amount, /, **kw: "traded", action=Action.TRADE, passport=holder,
+                        tier=VerificationTier.TIER_0)
+    with pytest.raises(CustosViolation):
+        protected(5_000_000, amount=1)
+
+
 def test_trust_history_accumulates_across_protected_calls():
     holder = passport()
     engine = TrustEngine()

@@ -44,15 +44,18 @@ def check_boundaries(
     elif boundaries.allowed_actions and action not in boundaries.allowed_actions:
         violations.append(CustosErrorCode.ACTION_NOT_ALLOWED)
 
-    # 3. Per-transaction monetary limit. A limit of 0 means "no limit".
+    # 3. Per-transaction monetary limit. A limit of 0 means "no limit". An amount in
+    # another currency cannot be compared with a limit, so it is never within one.
     amount = _numeric(envelope.intent.parameters.get("amount"))
-    per_transaction = boundaries.monetary_limit.per_transaction
-    if amount is not None and per_transaction > 0 and amount > per_transaction:
+    limit = boundaries.monetary_limit
+    per_transaction = limit.per_transaction
+    foreign = (per_transaction > 0 or limit.per_day > 0) and envelope.currency != limit.currency
+    if amount is not None and (foreign or 0 < per_transaction < amount):
         violations.append(CustosErrorCode.MONETARY_LIMIT_PER_TXN)
 
     # 4. Rolling per-day monetary limit. `day_total` is the amount already spent in
     # the trailing window, supplied by the caller — this function stays pure.
-    per_day = boundaries.monetary_limit.per_day
+    per_day = limit.per_day
     if amount is not None and per_day > 0 and day_total + amount > per_day:
         violations.append(CustosErrorCode.MONETARY_LIMIT_PER_DAY)
 

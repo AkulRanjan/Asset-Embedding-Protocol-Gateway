@@ -533,3 +533,31 @@ def test_concurrent_requests_for_the_same_agent_never_together_exceed_the_per_da
 
     assert results.count(True) == 10
     assert engine.day_total(passport.agent.id) == 1000
+
+
+# ---- amount and currency ----------------------------------------------------
+
+
+@pytest.mark.parametrize("parameters", [{}, {"amount": None}, {"amount_usd": 5_000_000}])
+@pytest.mark.parametrize("action", [Action.TRADE, Action.BORROW_AGAINST])
+def test_a_value_moving_action_must_state_its_amount(action, parameters):
+    """Without an amount every monetary limit is skipped, so absence must not pass."""
+    passport = holder(monetary_limit_per_txn=100.0)
+    envelope = sign_envelope(create_envelope(passport, action, "TKN-UST-3M-001", parameters), passport.private_key)
+    result = verify(envelope, passport)
+    assert result.errors == [CustosErrorCode.SCHEMA_INVALID]
+    assert "amount" in result.detail
+
+
+def test_a_read_needs_no_amount():
+    passport = holder()
+    envelope = sign_envelope(create_envelope(passport, Action.READ, "TKN-UST-3M-001"), passport.private_key)
+    assert verify(envelope, passport).passed is True
+
+
+def test_an_envelope_cage_in_another_currency_than_its_grant_is_blocked():
+    passport = holder(monetary_limit_per_txn=100.0)
+    passport.boundaries = passport.boundaries.model_copy(update={
+        "monetary_limit": MonetaryLimit(per_transaction=100.0, currency="KWD")})
+    envelope, _ = signed(passport, tier=VerificationTier.TIER_2)
+    assert verify(envelope, passport).errors == [CustosErrorCode.DELEGATION_INVALID]

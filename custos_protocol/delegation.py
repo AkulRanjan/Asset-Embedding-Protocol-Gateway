@@ -119,6 +119,10 @@ def _containment_violation(child: Boundaries, parent: Boundaries) -> str | None:
     if not set(parent.denied_actions) <= set(child.denied_actions):
         return "denied_actions does not carry forward every action the delegating hop denied"
 
+    if ((parent.monetary_limit.per_transaction or parent.monetary_limit.per_day)
+            and child.monetary_limit.currency != parent.monetary_limit.currency):
+        return "monetary_limit.currency differs from the delegating hop's"
+
     if not _numeric_limit_contained(child.monetary_limit.per_transaction, parent.monetary_limit.per_transaction):
         return "monetary_limit.per_transaction exceeds the delegating hop's limit"
 

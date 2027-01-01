@@ -48,6 +48,10 @@ so an unauthenticated caller cannot burn another agent's nonce. Trust bookkeepin
 after signature verification passes — a pre-auth failure can never pollute another agent's
 trust history by spoofing its id. Never fail open.
 
+A monetary limit that cannot be compared is a failure, never a pass: amounts must be finite,
+value-moving actions must state one (`E103`), and its currency must be the limit's (`E202`; a
+hop may not switch it, `E403`). `shield` lifts `**kwargs` so an amount cannot hide in them.
+
 Revocation cascades: step 7 checks the agent, its principal and every grantor in the chain,
 so revoking one identity blocks everything below it. It is per identity, not per grant.
 

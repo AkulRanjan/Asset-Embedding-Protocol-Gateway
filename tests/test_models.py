@@ -195,3 +195,27 @@ def test_intent_rejects_negative_and_non_numeric_amounts():
         with pytest.raises(ValidationError):
             Intent(action=Action.TRADE, target="a", parameters={"amount": bad})
     assert Intent(action=Action.TRADE, target="a", parameters={"amount": 0}).parameters["amount"] == 0
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), 10**400])
+def test_a_non_finite_amount_is_rejected(bad):
+    """NaN passes every `amount > limit` comparison, and one in the ledger poisons every later sum."""
+    with pytest.raises(ValidationError):
+        Intent(action=Action.TRADE, target="a", parameters={"amount": bad})
+
+
+def test_a_non_finite_number_anywhere_in_the_parameters_is_rejected():
+    """Pydantic dumps NaN as null, so the signature would cover a value nobody sent."""
+    with pytest.raises(ValidationError):
+        Intent(action=Action.READ, target="a", parameters={"quote": [{"price": float("nan")}]})
+
+
+def test_a_currency_that_is_not_a_string_is_rejected():
+    with pytest.raises(ValidationError):
+        Intent(action=Action.TRADE, target="a", parameters={"amount": 1, "currency": ["USD"]})
+
+
+@pytest.mark.parametrize("field", ["per_transaction", "per_day"])
+def test_a_non_finite_monetary_limit_is_rejected(field):
+    with pytest.raises(ValidationError):
+        MonetaryLimit(**{field: float("inf")})

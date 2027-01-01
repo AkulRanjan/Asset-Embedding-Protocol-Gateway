@@ -292,6 +292,7 @@ async def post_intent(envelope: CustosEnvelope, request: Request):
         envelope_hash=digest, agent_id=envelope.agent.id,
         asset_id=envelope.intent.target, action=envelope.intent.action.value,
         amount=envelope.intent.parameters.get("amount"),
+        currency=envelope.currency,
         tier_used=result.tier_used, scores=result.scores, reference=result.reference,
     )
 

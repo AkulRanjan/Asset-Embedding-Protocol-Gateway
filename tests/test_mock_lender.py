@@ -13,7 +13,7 @@ from custos_protocol.models import VerificationTier
 from demo import mock_lender
 
 LOAN = {"intent": {"action": "borrow_against", "target": "TKN-UST-3M-001",
-                   "parameters": {"amount": 50000}}}
+                   "parameters": {"amount": 50000, "currency": "USD"}}}
 
 
 @pytest.fixture
@@ -23,14 +23,16 @@ def signer(monkeypatch):
     return signer
 
 
-def submit(signer, *, action="borrow_against", tier=VerificationTier.TIER_1):
+def submit(signer, *, action="borrow_against", tier=VerificationTier.TIER_1, parameters=None, **attested):
+    attested = {"amount": 50000, "currency": "USD", **attested}
     attestation = signer.sign_attestation(
         envelope_hash="abc", agent_id="did:web:acme.com:agents:bot", asset_id="TKN-UST-3M-001",
-        action=action, amount=50000, tier_used=tier, scores=None, reference=None,
+        action=action, tier_used=tier, scores=None, reference=None, **attested,
     )
     header = base64.b64encode(json.dumps(attestation.model_dump(mode="json")).encode()).decode()
     return TestClient(mock_lender.app).post(
-        "/loan", json=LOAN, headers={"X-Custos-Attestation": header}).json()
+        "/loan", json={"intent": {**LOAN["intent"], "parameters": parameters or LOAN["intent"]["parameters"]}},
+        headers={"X-Custos-Attestation": header}).json()
 
 
 def test_a_tier_1_borrow_attestation_is_accepted(signer):
@@ -43,3 +45,11 @@ def test_a_tier_0_attestation_is_rejected_because_no_asset_check_ran(signer):
 
 def test_an_attestation_for_another_action_is_rejected(signer):
     assert submit(signer, action="trade")["accepted"] is False
+
+
+def test_an_attestation_without_an_amount_is_rejected(signer):
+    assert submit(signer, amount=None, parameters={"amount_usd": 5_000_000})["accepted"] is False
+
+
+def test_an_attestation_for_another_currency_is_rejected(signer):
+    assert submit(signer, currency="INR")["accepted"] is False
