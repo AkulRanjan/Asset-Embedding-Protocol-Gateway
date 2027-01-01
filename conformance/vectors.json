@@ -4,7 +4,7 @@
     "generated_at": "2026-09-25T12:00:00+00:00",
     "t_now": "2026-09-25T12:00:00+00:00",
     "t_expired": "2020-01-01T00:00:00+00:00",
-    "vector_count": 54,
+    "vector_count": 56,
     "keys": {
       "agent_1": {
         "seed_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -6468,6 +6468,342 @@
         "tier_used": "tier_1",
         "errors": [
           "CUSTOS-E306"
+        ]
+      }
+    },
+    {
+      "id": "F07",
+      "category": "revocation",
+      "description": "Revoking the principal blocks every agent below it in the chain.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:leaf",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com",
+          "delegation_chain": [
+            {
+              "from": "did:web:acme.com",
+              "to": "did:web:acme.com:agents:mid",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 1000.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-23T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
+            },
+            {
+              "from": "did:web:acme.com:agents:mid",
+              "to": "did:web:acme.com:agents:leaf",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 500.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-24T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "QRozf8KbcjE7LqjIQIBseoW2njZZp79pwDLHDzC7x0kK3Hk1bKCNFVA54UOdRPetIWgBYClXwFp-Tdf9pFYwBw=="
+              }
+            }
+          ]
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount": 100
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [],
+          "monetary_limit": {
+            "per_transaction": 500.0,
+            "per_day": 0.0,
+            "currency": "USD"
+          },
+          "asset_classes": [],
+          "geo_restriction": null,
+          "time_window": null
+        },
+        "verification_tier": "tier_2",
+        "entropy": "nonce:0000000000000000000000000000002f",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "B7zspKsiocnBRqflmd7KvV_Q2UrzQ5RfV72kw3hJGvNBhbQ7xaOiE_LpJemhFPBnDlE0htogNRCKCUsC1oq-Dg=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [
+        {
+          "subject_id": "did:web:acme.com",
+          "subject_type": "agent",
+          "action": "revoke"
+        }
+      ],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_2",
+        "errors": [
+          "CUSTOS-E400"
+        ]
+      }
+    },
+    {
+      "id": "F08",
+      "category": "revocation",
+      "description": "Suspending an intermediate agent blocks the agents it delegated to.",
+      "envelope": {
+        "@context": "https://custos.protocol/v1",
+        "@type": "CustosEnvelope",
+        "protocol_version": "1.0.0",
+        "agent": {
+          "id": "did:web:acme.com:agents:leaf",
+          "version": "1.0.0",
+          "runtime": "custos-sdk/1.0.0",
+          "attestation": {
+            "method": "self_reported",
+            "framework_id": null,
+            "build_hash": null,
+            "system_prompt_hash": null,
+            "registry_signature": null
+          }
+        },
+        "principal": {
+          "type": "organization",
+          "id": "did:web:acme.com",
+          "delegation_chain": [
+            {
+              "from": "did:web:acme.com",
+              "to": "did:web:acme.com:agents:mid",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 1000.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-23T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "Pb3bu3job3UqUkLIhhFOeawxVS31IhRIonn_BFEHAPZ6v5PiviR9X7E38w_4Z_VDK2bL84Oh3Wd0Xd15I-PbDA=="
+              }
+            },
+            {
+              "from": "did:web:acme.com:agents:mid",
+              "to": "did:web:acme.com:agents:leaf",
+              "scope": "default",
+              "boundary_monotonicity": true,
+              "boundaries": {
+                "allowed_actions": [
+                  "trade"
+                ],
+                "denied_actions": [],
+                "monetary_limit": {
+                  "per_transaction": 500.0,
+                  "per_day": 0.0,
+                  "currency": "USD"
+                },
+                "asset_classes": [],
+                "geo_restriction": null,
+                "time_window": null
+              },
+              "granted_at": "2026-09-24T12:00:00Z",
+              "expires_at": null,
+              "proof": {
+                "type": "Ed25519Signature2020",
+                "created": "2026-09-25T12:00:00Z",
+                "verification_method": "did:web:acme.com:agents:mid#keys-1",
+                "proof_purpose": "assertionMethod",
+                "proof_value": "QRozf8KbcjE7LqjIQIBseoW2njZZp79pwDLHDzC7x0kK3Hk1bKCNFVA54UOdRPetIWgBYClXwFp-Tdf9pFYwBw=="
+              }
+            }
+          ]
+        },
+        "intent": {
+          "action": "trade",
+          "target": "TKN-UST-3M-001",
+          "parameters": {
+            "amount": 100
+          }
+        },
+        "boundaries": {
+          "allowed_actions": [
+            "trade"
+          ],
+          "denied_actions": [],
+          "monetary_limit": {
+            "per_transaction": 500.0,
+            "per_day": 0.0,
+            "currency": "USD"
+          },
+          "asset_classes": [],
+          "geo_restriction": null,
+          "time_window": null
+        },
+        "verification_tier": "tier_2",
+        "entropy": "nonce:00000000000000000000000000000030",
+        "ttl": 300,
+        "issued_at": "2026-09-25T12:00:00Z",
+        "expires_at": "2026-09-25T12:05:00Z",
+        "proof": {
+          "type": "Ed25519Signature2020",
+          "created": "2026-09-25T12:00:00Z",
+          "verification_method": "did:web:acme.com#keys-1",
+          "proof_purpose": "assertionMethod",
+          "proof_value": "H7jb2nxuvFSzYorRrPXxzOy7QzEDp_5MGEcJjkyzbTtoW2EL5bnpK40fMyE6mUCofNapmyg_x6mKzHyP9J-MAg=="
+        }
+      },
+      "verify_public_key": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g=",
+      "claim": {
+        "asset_id": "TKN-UST-3M-001",
+        "issuer": "Meridian",
+        "underlying_tenor": "3M",
+        "asset_class": "treasury",
+        "claimed_nav_per_token": "1",
+        "claimed_backing_usd": "100",
+        "tokens_outstanding": "100",
+        "claimed_yield_bps": 400,
+        "last_attested_at": "2026-09-25T11:00:00Z",
+        "chain": "ethereum",
+        "contract_address": "0x1"
+      },
+      "observation": {
+        "source": "conformance",
+        "dataset": "daily_treasury_yield_curve",
+        "tenor": "3M",
+        "observed_yield_bps": 400,
+        "record_date": "2026-09-25",
+        "fetched_at": "2026-09-25T12:00:00Z",
+        "cache_hit": false
+      },
+      "now": "2026-09-25T12:00:00+00:00",
+      "revocations": [
+        {
+          "subject_id": "did:web:acme.com:agents:mid",
+          "subject_type": "agent",
+          "action": "suspend"
+        }
+      ],
+      "hmac_key": null,
+      "verify_twice": false,
+      "day_total_seed": null,
+      "min_trust_score": 0.0,
+      "principal_keys": {
+        "did:web:acme.com": "gUci3nHFsU50jf8yKuf3xBXO5Vh2ZJUpLNbEwKap3yg="
+      },
+      "agent_keys": {
+        "did:web:acme.com:agents:mid": "aEYOvvOxOBZOx_2GEOlYAN91mPcPLy6n21FyrHTrwUQ=",
+        "did:web:acme.com:agents:leaf": "5zTqbCtiV95yNV5HKqBaTEh-a0Y8Ap7TBt8vAbVja1g="
+      },
+      "expected": {
+        "passed": false,
+        "tier_used": "tier_2",
+        "errors": [
+          "CUSTOS-E401"
         ]
       }
     },

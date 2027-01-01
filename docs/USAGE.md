@@ -231,7 +231,7 @@ export CUSTOS_ADMIN_API_KEY="replace-with-a-long-random-secret"
 
 custos-admin register-principal --principal-id did:web:acme.com --public-key <b64>
 custos-admin register-agent --agent-id did:web:acme.com:agents:treasury-bot --public-key <b64>
-custos-admin revoke did:web:acme.com:agents:treasury-bot --reason "compromised"
+custos-admin revoke did:web:acme.com:agents:treasury-bot --reason "compromised"   # also blocks agents it delegated to
 custos-admin trust did:web:acme.com:agents:treasury-bot   # no admin key needed
 ```
 

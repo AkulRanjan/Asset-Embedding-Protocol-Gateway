@@ -7,7 +7,7 @@ reading the Python source.
 
 ```
 conformance/
-├── vectors.json                 54 vectors + _meta (key material, exclusions, spec version)
+├── vectors.json                 56 vectors + _meta (key material, exclusions, spec version)
 ├── generate_vectors.py          the reference generator (Python) — regenerating must be
 │                                 byte-for-byte reproducible; see tests/test_conformance.py
 ├── run_conformance.py           the reference runner (Python)
@@ -23,8 +23,8 @@ PYTHONPATH=. python conformance/run_conformance.py
 
 ```
 Custos Conformance Suite
-Spec: custos-conformance/1.0.0 | Vectors: 54 | Generated: 2026-09-25T12:00:00+00:00
-  ALL 54 VECTORS PASSED
+Spec: custos-conformance/1.0.0 | Vectors: 56 | Generated: 2026-09-25T12:00:00+00:00
+  ALL 56 VECTORS PASSED
 ```
 
 ## What's fixed, so every implementation reproduces the same bytes

@@ -48,6 +48,9 @@ so an unauthenticated caller cannot burn another agent's nonce. Trust bookkeepin
 after signature verification passes — a pre-auth failure can never pollute another agent's
 trust history by spoofing its id. Never fail open.
 
+Revocation cascades: step 7 checks the agent, its principal and every grantor in the chain,
+so revoking one identity blocks everything below it. It is per identity, not per grant.
+
 The rolling per-day monetary ledger backing `E203` is reservation-based
 (`TrustEngine.reserve_amount`/`release_amount`), not a separate read-then-write: two
 concurrent requests for the same agent must never both pass a stale `day_total` and together

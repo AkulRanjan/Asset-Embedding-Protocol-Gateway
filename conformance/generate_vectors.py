@@ -550,6 +550,19 @@ def build_vectors() -> None:
         "expected": {"passed": False, "tier_used": "tier_1", "errors": ["CUSTOS-E306"]},
     })
 
+    # ---- F, continued: needs the two-hop chain from H; placed here so earlier nonces stay put ----
+    f07 = _sign(_chain_envelope(inner_boundaries), _KEY_AGENT_1)
+    _add("F07", "revocation", "Revoking the principal blocks every agent below it in the chain.",
+         envelope=f07, claim=_claim(), observation=_observation(),
+         revocations=[{"subject_id": "did:web:acme.com", "subject_type": "agent", "action": "revoke"}],
+         expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E400"])
+
+    f08 = _sign(_chain_envelope(inner_boundaries), _KEY_AGENT_1)
+    _add("F08", "revocation", "Suspending an intermediate agent blocks the agents it delegated to.",
+         envelope=f08, claim=_claim(), observation=_observation(),
+         revocations=[{"subject_id": "did:web:acme.com:agents:mid", "subject_type": "agent", "action": "suspend"}],
+         expected_passed=False, expected_tier="tier_2", expected_errors=["CUSTOS-E401"])
+
     # ---- K: canonical serialization -----------------------------------------
     k_full = _sign(_envelope(holder, Action.READ, "x", {"amount": 500.0}, tier=VerificationTier.TIER_0,
                              issued_at=T_NOW, entropy="nonce:" + "0" * 32), _KEY_AGENT_1)

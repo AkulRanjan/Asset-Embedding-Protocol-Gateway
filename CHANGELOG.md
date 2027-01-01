@@ -8,6 +8,13 @@ this project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Revocation stopped at the acting agent.** Revoking or suspending a principal
+  or an intermediate agent left every agent it had delegated to still able to get
+  an `ALLOW`. `verify_intent` now checks the agent, its principal and every
+  grantor in the chain (`CUSTOS-E400`/`E401`). Conformance vectors `F07` and `F08`
+  are new (56 total). Cancelling one grant without revoking its grantor is not
+  supported yet; use `expires_at` to bound it.
+
 - **Self-declared authority.** An agent's limits travelled in its own envelope and
   the delegation chain was unsigned, so an agent holding only its own key could
   rewrite its limits and its principal's grant, re-sign, and get a Tier 2 `ALLOW`
