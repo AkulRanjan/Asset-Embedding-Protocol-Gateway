@@ -8,6 +8,13 @@ this project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Issuer-signed claims.** `POST /v1/claims` publishes a claim signed by an issuer
+  key pinned with `POST /v1/issuers` (`custos-admin register-issuer`);
+  `custos_protocol.issuance.sign_claim` signs one. An older claim cannot replace a
+  newer one, and an issuer cannot take over another's asset.
+- **Durable state.** `CUSTOS_DB_PATH` keeps revocations, used nonces, pinned keys,
+  registered hashes, claims, daily spend and trust history in a SQLite file.
+  Without it a restart still forgets them, and the gateway now logs a warning.
 - **Euro, currency, gold and crypto feeds**, none of which needs an API key:
   `ecb-yc:` (euro area government yields), `ecb-fx:` (reference rates) and `spot:`
   (the midpoint of Coinbase and Kraken, which must agree within 1%). Each has its
@@ -23,8 +30,16 @@ this project uses [Semantic Versioning](https://semver.org/).
   passed to `gateway.server` now receives `ust:3M`, not `3M`.** Conformance vectors
   `G10`–`G12` are new (62 total).
 
+### Changed
+
+- **The gateway starts with no assets.** The demo claims, which name made-up issuers,
+  now load only with `CUSTOS_DEMO_MODE=1`.
+
 ### Fixed
 
+- **A nonce could be replayed once more after 24 hours**, in the last minutes of an
+  envelope issued ahead of time with the longest lifetime. The replay cache now
+  outlives every envelope.
 - **Spending limits could be skipped.** Four ways, all closed: (1) a `NaN` amount
   passed every limit and poisoned the agent's per-day ledger, switching its daily
   limit off for 24 hours; non-finite numbers in an intent are now rejected (`E103`).

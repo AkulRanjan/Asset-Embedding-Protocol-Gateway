@@ -38,6 +38,7 @@ python demo/verify_attestation.py demo/attestation.json --public-key <key from t
 For the live network version, start the gateway and use the existing HTTP client:
 
 ```powershell
+$env:CUSTOS_DEMO_MODE = "1"
 python -m uvicorn gateway.server:app
 python demo/run_demo.py
 ```

@@ -12,7 +12,8 @@ from enum import Enum
 from custos_protocol.models import RevocationCheck, RevocationStatus
 
 MAX_NONCE_CACHE = 1_000_000
-DEFAULT_NONCE_TTL_SECONDS = 86_400
+# An envelope may be valid for 24 h and issued 5 minutes ahead; forgetting its nonce sooner allows a replay.
+DEFAULT_NONCE_TTL_SECONDS = 86_400 + 600
 
 
 class SubjectType(str, Enum):

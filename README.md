@@ -64,6 +64,8 @@ python -m pip install -e .
 
 ```bash
 export CUSTOS_ADMIN_API_KEY="replace-with-a-long-random-secret"
+export CUSTOS_DEMO_MODE=1            # loads demo claims; leave unset in production
+# export CUSTOS_DB_PATH=custos.db    # keeps revocations and spend across restarts
 python -m uvicorn gateway.server:app --reload
 ```
 

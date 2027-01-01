@@ -11,7 +11,8 @@ from fastapi.testclient import TestClient
 from custos_protocol.attestation import verify_record
 from custos_protocol.crypto import b64_to_public_key, public_key_to_b64
 from custos_protocol.envelope import create_envelope, sign_envelope
-from custos_protocol.models import Action, CustosEnvelope, Observation, VerificationTier
+from custos_protocol.issuance import sign_claim
+from custos_protocol.models import Action, Claim, CustosEnvelope, Observation, VerificationTier
 from custos_protocol.passport import AgentPassport
 from custos_protocol.revocation import SubjectType
 from gateway import server
@@ -42,11 +43,13 @@ def client(monkeypatch):
     monkeypatch.setattr(server, "oracle", FixedOracle())
     monkeypatch.setattr(server.config, "ADMIN_API_KEY", "test-admin-key")
     server.registry = server.ClaimRegistry()
-    server.revocations = server.RevocationStore()
-    server.agent_keys = server.AgentKeyRegistry()
-    server.principal_keys = server.AgentKeyRegistry()
-    server.trust = server.TrustEngine()
-    server.attestations = server.AttestationRegistry()
+    server.storage = server.Storage()
+    server.revocations = server.DurableRevocationStore(server.storage)
+    server.agent_keys = server.AgentKeyRegistry(server.storage, "agent")
+    server.principal_keys = server.AgentKeyRegistry(server.storage, "principal")
+    server.issuer_keys = server.AgentKeyRegistry(server.storage, "issuer")
+    server.trust = server.DurableTrustEngine(server.storage)
+    server.attestations = server.AttestationRegistry(server.storage)
     test_client = TestClient(server.app)
     assert test_client.post("/v1/principals", json={
         "principal_id": "did:web:acme.com", "public_key": public_key_to_b64(PRINCIPAL_KEY.public_key()),
@@ -475,3 +478,79 @@ def test_a_price_backed_asset_is_attested_against_its_feed(client, agent, monkey
     assert body["reference"]["feed"] == "spot:PAXG-USD"
     assert body["reference"]["observed_price"] == "3500.25"
     assert verify_record(body, b64_to_public_key(client.get("/v1/pubkey").json()["public_key"]))
+
+
+# ---- issuer-signed claims ----------------------------------------------------
+
+ISSUER_KEY = Ed25519PrivateKey.generate()
+
+
+def issued(**overrides) -> Claim:
+    return Claim(**{"asset_id": "ACME-TBILL", "issuer": "Acme Fund", "underlying_tenor": "3M",
+                    "claimed_nav_per_token": "1.00", "claimed_backing_usd": "1000", "tokens_outstanding": "1000",
+                    "claimed_yield_bps": 400, "last_attested_at": datetime.now(timezone.utc),
+                    "chain": "ethereum", "contract_address": "0xabc", **overrides})
+
+
+def publish(client, claim: Claim, key=ISSUER_KEY, **tampered):
+    body = sign_claim(claim, key).model_dump(mode="json")
+    body["claim"].update(tampered)
+    return client.post("/v1/claims", json=body)
+
+
+@pytest.fixture
+def issuer(client):
+    assert client.post("/v1/issuers", json={
+        "issuer": "Acme Fund", "public_key": public_key_to_b64(ISSUER_KEY.public_key()),
+    }, headers=admin_headers()).status_code == 201
+
+
+def test_pinning_an_issuer_requires_admin(client):
+    key = public_key_to_b64(ISSUER_KEY.public_key())
+    assert client.post("/v1/issuers", json={"issuer": "Acme Fund", "public_key": key}).status_code == 401
+
+
+def test_an_agent_can_transact_on_a_claim_its_issuer_signed(client, agent, issuer):
+    assert client.post("/v1/intent", json=envelope_json(agent, asset="ACME-TBILL")).json()["errors"] == ["CUSTOS-E303"]
+    assert publish(client, issued()).status_code == 201
+    assert client.post("/v1/intent", json=envelope_json(agent, asset="ACME-TBILL")).json()["verdict"] == "ALLOW"
+
+
+def test_a_claim_from_an_unpinned_issuer_is_refused(client):
+    assert publish(client, issued()).status_code == 401
+
+
+def test_a_claim_not_signed_by_its_own_issuer_is_refused(client, issuer):
+    assert publish(client, issued(), key=Ed25519PrivateKey.generate()).status_code == 401
+    assert publish(client, issued(), claimed_backing_usd="999999").status_code == 401
+    assert client.get("/v1/assets/ACME-TBILL").status_code == 404
+
+
+def test_an_old_claim_cannot_be_replayed_over_a_newer_one(client, issuer):
+    """A claim is public, so anyone could resubmit last week's better numbers."""
+    older = issued(last_attested_at=datetime.now(timezone.utc) - timedelta(hours=2))
+    assert publish(client, older).status_code == 201
+    assert publish(client, issued(claimed_backing_usd="500")).status_code == 201
+    assert publish(client, older).status_code == 409
+    assert server.registry.get_claim("ACME-TBILL").claimed_backing_usd == 500
+
+
+def test_a_future_dated_claim_is_refused(client, issuer):
+    """Accepted, it would block every honest update until that date."""
+    future = issued(last_attested_at=datetime.now(timezone.utc) + timedelta(hours=1))
+    assert publish(client, future).status_code == 422
+
+
+def test_an_issuer_cannot_take_over_another_issuers_asset(client, issuer):
+    assert publish(client, issued(asset_id="TKN-UST-3M-001")).status_code == 409
+
+
+def test_a_revoked_issuer_cannot_publish(client, issuer):
+    client.post("/v1/revocations", json={"subject_id": "Acme Fund", "subject_type": "issuer", "action": "revoke"},
+                headers=admin_headers())
+    assert publish(client, issued()).status_code == 403
+
+
+def test_a_published_claim_is_stored(client, issuer):
+    publish(client, issued())
+    assert Claim.model_validate(server.storage.items("claim")["ACME-TBILL"]).issuer == "Acme Fund"

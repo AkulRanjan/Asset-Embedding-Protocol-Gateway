@@ -25,7 +25,7 @@ custos_protocol/   the protocol SDK — no dependency on gateway/, claims/, or o
 gateway/            thin FastAPI adapter over the SDK; the only place environment
                      variables are read and the only place besides admin_cli.py that
                      makes outbound HTTP calls
-claims/              in-memory seeded claim registry (stands in for a real chain read)
+claims/              the current claim per asset: issuer-signed, or demo seeds in demo mode
 oracle/              live market feeds (US Treasury, ECB, spot prices) behind one router
 conformance/         cross-language conformance vectors + generator + runner
 demo/                runnable demonstrations; not production code
@@ -225,6 +225,8 @@ protocol logic itself.
 | `POST /v1/principals` | Pin a principal's public key — the root every grant must be signed by (admin, write-once) |
 | `POST /v1/frameworks` | Register a known framework id (admin) |
 | `POST /v1/attestations/hashes` | Register a known build/prompt hash (admin) |
+| `POST /v1/issuers` | Pin an issuer's key, write-once (admin) |
+| `POST /v1/claims` | Publish a claim signed by its pinned issuer |
 | `POST /v1/revocations` | Revoke or suspend an agent or issuer (admin) |
 | `DELETE /v1/revocations/{subject_id}` | Reinstate (admin) |
 | `GET /v1/trust/{agent_id}` | Look up a trust score (public read) |
@@ -255,6 +257,14 @@ modeled on (see each module's docstring for the specific traps closed):
   separate. `custos` is offline-only (create a passport, sign an envelope,
   verify one — no network). `custos-admin` wraps the live gateway's admin
   routes over HTTP.
+
+## Durable state (`gateway/storage.py`, `gateway/durable.py`)
+
+With `CUSTOS_DB_PATH` set, every change to revocations, used nonces, pinned keys,
+registered hashes, claims, daily spend and trust history is committed to one
+SQLite file before the request returns. Memory still serves reads, so one process
+owns the file; a second one fails at startup rather than missing revocations.
+`custos_protocol` stays free of storage: the gateway subclasses its stores.
 
 ## Conformance (`conformance/`)
 

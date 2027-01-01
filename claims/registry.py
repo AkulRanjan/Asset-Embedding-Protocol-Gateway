@@ -7,12 +7,18 @@ from pathlib import Path
 from custos_protocol.models import Claim
 
 
-class ClaimRegistry:
-    """In-memory seeded registry; offsets keep demo claims relative to load time."""
+DEMO_SEED = Path(__file__).with_name("seed.json")
 
-    def __init__(self, seed_path: Path | None = None) -> None:
-        path = seed_path or Path(__file__).with_name("seed.json")
-        raw_claims = json.loads(path.read_text(encoding="utf-8"))
+
+class ClaimConflict(ValueError):
+    """The claim may not replace the one already published for its asset."""
+
+
+class ClaimRegistry:
+    """Starts with the demo claims unless `seed_path` is None; their offsets are relative to load time."""
+
+    def __init__(self, seed_path: Path | None = DEMO_SEED) -> None:
+        raw_claims = json.loads(seed_path.read_text(encoding="utf-8")) if seed_path else []
         now = datetime.now(timezone.utc)
         self._claims: dict[str, Claim] = {}
         for raw in raw_claims:
@@ -26,6 +32,17 @@ class ClaimRegistry:
 
     def list_claims(self) -> list[Claim]:
         return list(self._claims.values())
+
+    def publish(self, claim: Claim) -> None:
+        """The caller has already authenticated the issuer's signature."""
+        current = self._claims.get(claim.asset_id)
+        if current is not None:
+            if current.issuer != claim.issuer:
+                raise ClaimConflict(f"{claim.asset_id} belongs to another issuer.")
+            # Claims are public, so without this anyone could replay an older, better-looking one.
+            if claim.last_attested_at <= current.last_attested_at:
+                raise ClaimConflict(f"{claim.asset_id} already has a claim at least as recent.")
+        self._claims[claim.asset_id] = claim
 
     def update_claim(self, asset_id: str, **updates: object) -> Claim | None:
         """Replace a simulated claim in memory; used only by the interactive demo sync."""

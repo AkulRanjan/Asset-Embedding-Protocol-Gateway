@@ -20,6 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from claims import ClaimRegistry                          # noqa: E402
 from custos_protocol.crypto import generate_keypair, public_key_to_b64 # noqa: E402
 from custos_protocol.envelope import create_envelope, sign_envelope  # noqa: E402
 from custos_protocol.models import Action, Observation        # noqa: E402
@@ -49,8 +50,8 @@ async def run() -> None:
         raise SystemExit("Set CUSTOS_ADMIN_API_KEY before running this demo.")
 
     console = Console()
-    original = server.oracle
-    server.oracle = DemoOracle()
+    original = server.oracle, server.registry
+    server.oracle, server.registry = DemoOracle(), ClaimRegistry()   # the gateway seeds claims only in demo mode
 
     # acme.com's own root key. It signs the agent's grant, and the gateway pins its
     # public half, so the agent cannot rewrite the limits it was given.
@@ -107,7 +108,7 @@ async def run() -> None:
                     verify(body, gateway_key)
                     console.print(f"[green]Signature verified against the published key. Wrote {output}[/green]")
     finally:
-        server.oracle = original
+        server.oracle, server.registry = original
 
     console.print(table)
     console.print("[dim]Demo mode fixes every market observation; the gateway remains live and fail-closed.[/dim]")

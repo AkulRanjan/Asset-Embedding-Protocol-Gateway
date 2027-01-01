@@ -35,6 +35,8 @@ DOWNSTREAM_ALLOWLIST = tuple(
 ORACLE_CACHE_TTL_SECONDS =int(_env("CUSTOS_CACHE_TTL", "60"))
 ATTESTATION_TTL_SECONDS = int(_env("CUSTOS_ATTESTATION_TTL", "300"))
 PRIVATE_KEY_PATH = os.getenv("CUSTOS_PRIVATE_KEY")
+# SQLite file holding revocations, used nonces, pinned keys, claims and spend. Unset keeps them in memory.
+DB_PATH = os.getenv("CUSTOS_DB_PATH") or None
 # Control-plane authentication is deliberately independent from envelope
 # signatures: it protects the initial binding of an external agent identity to
 # a public key. An empty value is treated as unconfigured and fails closed.

@@ -20,6 +20,7 @@ Run the FastAPI server and send signed envelopes to it:
 python -m pip install -r requirements.txt
 export CUSTOS_ADMIN_API_KEY="replace-with-a-long-random-secret"
 export CUSTOS_PRIVATE_KEY="/path/to/custos-gateway-ed25519.pem"   # optional; ephemeral if unset
+export CUSTOS_DB_PATH="/path/to/custos.db"                         # optional; state is lost on restart if unset
 python -m uvicorn gateway.server:app --reload
 ```
 
@@ -45,6 +46,32 @@ submit intents — a browser can't hold a signing key safely).
    `Denial` — never treat a block as a soft warning.
 7. Store every signed record with the transaction; verify it independently
    later if you need to (see "Independent verification" below).
+
+### Publishing a claim
+
+The gateway starts with no assets. An administrator pins each issuer's key once:
+
+```bash
+custos-admin register-issuer --issuer "Acme Fund" --public-key <b64>
+```
+
+The issuer then signs and publishes its own claims. No admin key is needed; the
+signature is the authorization:
+
+```python
+from custos_protocol.issuance import sign_claim
+
+signed = sign_claim(Claim(asset_id="ACME-TBILL", issuer="Acme Fund", feed="ust:3M", ...), issuer_key)
+httpx.post(f"{gateway}/v1/claims", json=signed.model_dump(mode="json")).raise_for_status()
+```
+
+Each new claim for an asset must have a later `last_attested_at`, and only the
+issuer that first published an asset can update it. Publish at least every 24
+hours (`CUSTOS_STALENESS_HOURS`), and more often for volatile prices. An issuer
+not using the Python SDK signs the canonical claim with every unset field present
+as `null` (see `conformance/CANONICAL_SERIALIZATION.md`).
+
+`CUSTOS_DEMO_MODE=1` loads eight made-up claims instead, for the demos.
 
 ### Registering an agent and sending an intent
 
@@ -251,6 +278,7 @@ export CUSTOS_GATEWAY_URL=http://127.0.0.1:8000
 export CUSTOS_ADMIN_API_KEY="replace-with-a-long-random-secret"
 
 custos-admin register-principal --principal-id did:web:acme.com --public-key <b64>
+custos-admin register-issuer --issuer "Acme Fund" --public-key <b64>
 custos-admin register-agent --agent-id did:web:acme.com:agents:treasury-bot --public-key <b64>
 custos-admin revoke did:web:acme.com:agents:treasury-bot --reason "compromised"   # also blocks agents it delegated to
 custos-admin trust did:web:acme.com:agents:treasury-bot   # no admin key needed
@@ -274,7 +302,8 @@ custos-admin trust did:web:acme.com:agents:treasury-bot   # no admin key needed
 | `CUSTOS_DOWNSTREAM_ALLOWLIST` | Comma-separated origins `downstream` may forward to | unset (forwarding off) |
 | `CUSTOS_CACHE_TTL` | US Treasury cache TTL (ECB is 1 hour, spot prices 30 s) | `60`s |
 | `CUSTOS_ATTESTATION_TTL` | Signed record validity window | `300`s |
-| `CUSTOS_DEMO_MODE` | Mounts `POST /v1/demo/sync` | unset (route absent) |
+| `CUSTOS_DB_PATH` | SQLite file for revocations, used nonces, pinned keys, claims, spend and trust history. One gateway process per file | none — kept in memory, lost on restart |
+| `CUSTOS_DEMO_MODE` | Loads the demo claims and mounts `POST /v1/demo/sync` | unset (no demo claims, route absent) |
 | `CUSTOS_GATEWAY_URL` | `custos-admin`'s target gateway | `http://127.0.0.1:8000` |
 
 `POST /v1/demo/sync` is unauthenticated state mutation. It's absent from
